@@ -356,3 +356,7 @@ Menggunakan Google Sheets sebagai basis data backend sangat praktis dan mudah di
 ### Perbaikan pemisahan titik antar-peta
 
 Peta tujuan kini disimpan terpisah dari kategori pada kolom O (`mapping_type`: `spatial` atau `flow`). Titik yang dibuat di Aliran Sampah tetap berada di peta itu meskipun kategori atau keterangannya diganti. Data lama tanpa kolom ini tetap dibaca dengan aturan kategori sebelumnya. Untuk titik lama yang telanjur masuk ke peta yang salah, buka **Edit → Peta tujuan**, pilih peta yang benar, lalu simpan; asal pembuatan titik lama tidak dapat ditentukan otomatis dari kategorinya saja.
+
+### Ketebalan garis aliran
+
+Form Buat/Edit alur menyediakan slider **Ketebalan garis** (1–12 px) dengan pratinjau langsung. Ketebalan disimpan pada kolom K (`stroke_width`) worksheet `waste_flows` dan digunakan juga saat ekspor peta. Alur lama tanpa nilai ini tetap memakai 4 px. Mengubah ketebalan tidak memerlukan penghitungan ulang rute.

@@ -130,6 +130,7 @@ export const MapView: React.FC<MapViewProps> = ({
   isLocating,
 }) => {
   const [drawingFlow, setDrawingFlow] = useState(false);
+  const [editingFlowId, setEditingFlowId] = useState<string>();
   const rwBoundary = flowMapping ? annotations.find(item => item.kind === 'rw13-boundary') : undefined;
   const tempMarkerIcon = useMemo(() => createTrashPinIcon('#2563eb', true), []);
   const searchPinIcon = useMemo(() => createSearchPinIcon(), []);
@@ -214,7 +215,7 @@ export const MapView: React.FC<MapViewProps> = ({
 
         {/* Saved permanent location markers */}
         <TamansariBoundary focusGeometry={rwBoundary?.geometry} />
-        {flowMapping && <FlowPaths annotations={annotations} />}
+        {flowMapping && <FlowPaths annotations={annotations.filter(item => item.id !== editingFlowId)} />}
         {rwBoundary && <Polygon positions={rwBoundary.geometry} pathOptions={{ color: rwBoundary.color, weight: 2, dashArray: '6 5', fillOpacity: .03 }} interactive={false} />}
         {locations.map((loc) => (
           <LocationMarker
@@ -239,7 +240,7 @@ export const MapView: React.FC<MapViewProps> = ({
             }}
           />
         )}
-        {flowMapping && !isAddingMode && <FlowTools locations={locations} annotations={annotations} onChange={onAnnotationsChange} onDrawingChange={setDrawingFlow} error={annotationError} onRetry={onRetryAnnotations} />}
+        {flowMapping && !isAddingMode && <FlowTools locations={locations} annotations={annotations} onChange={onAnnotationsChange} onDrawingChange={setDrawingFlow} onEditingChange={setEditingFlowId} error={annotationError} onRetry={onRetryAnnotations} />}
       </MapContainer>
 
       {/* Adding mode banner: compact, modern pill-style on mobile & desktop */}

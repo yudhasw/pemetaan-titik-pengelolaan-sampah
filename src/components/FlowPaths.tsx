@@ -3,10 +3,12 @@ import { useEffect, useRef } from 'react';
 import { Marker, Polyline, Popup, useMap } from 'react-leaflet';
 import { MapAnnotation, MapPoint } from '../services/flows';
 import { safeColor } from '../services/markerStyle';
+import { annotationWidth, DEFAULT_FLOW_WIDTH } from '../../api/_lib/mapTypes';
 
-function DirectedPath({ points, color, name }: { points: MapPoint[]; color: string; name: string }) {
+function DirectedPath({ points, color, name, width }: { points: MapPoint[]; color: string; name: string; width: number }) {
   const map = useMap();
   const line = useRef<L.Polyline>(null);
+  const arrowSize = 10 + width * 3;
   useEffect(() => {
     const layer = line.current;
     const path = layer?.getElement();
@@ -20,14 +22,15 @@ function DirectedPath({ points, color, name }: { points: MapPoint[]; color: stri
     marker.id = id;
     marker.setAttribute('viewBox', '0 0 10 10');
     marker.setAttribute('refX', '8'); marker.setAttribute('refY', '5');
-    marker.setAttribute('markerWidth', '5'); marker.setAttribute('markerHeight', '5');
+    marker.setAttribute('markerUnits', 'userSpaceOnUse');
+    marker.setAttribute('markerWidth', String(arrowSize)); marker.setAttribute('markerHeight', String(arrowSize));
     marker.setAttribute('orient', 'auto');
     const arrow = document.createElementNS(ns, 'path');
     arrow.setAttribute('d', 'M 0 0 L 10 5 L 0 10 z'); arrow.setAttribute('fill', safeColor(color));
     marker.appendChild(arrow); defs.appendChild(marker); svg.appendChild(defs);
     path.setAttribute('marker-end', `url(#${id})`);
     return () => { path.removeAttribute('marker-end'); defs.remove(); };
-  }, [map, color, points]);
+  }, [map, color, points, arrowSize]);
   const distances = points.slice(1).map((point, index) => L.latLng(points[index]).distanceTo(point));
   const halfway = distances.reduce((sum, distance) => sum + distance, 0) / 2;
   let accumulated = 0;
@@ -43,13 +46,13 @@ function DirectedPath({ points, color, name }: { points: MapPoint[]; color: stri
     accumulated += distance;
   }
   return <>
-    <Polyline ref={line} positions={points} pathOptions={{ color: safeColor(color), weight: 4, opacity: .95, lineCap: 'round' }}><Popup><strong>{name}</strong><p>Panah menunjukkan arah aliran.</p></Popup></Polyline>
-    {arrow && <Marker position={arrow.point} interactive={false} zIndexOffset={-300} icon={L.divIcon({ className: 'flow-direction-arrow', iconSize: [22, 22], iconAnchor: [11, 11], html: `<svg width="22" height="22" viewBox="0 0 22 22" style="transform:rotate(${arrow.angle}deg)"><path d="M3 3 L20 11 L3 19 L7 11 Z" fill="${safeColor(color)}" stroke="white" stroke-width="1.4"/></svg>` })} />}
+    <Polyline ref={line} positions={points} pathOptions={{ color: safeColor(color), weight: width, opacity: .95, lineCap: 'round' }}><Popup><strong>{name}</strong><p>Panah menunjukkan arah aliran.</p></Popup></Polyline>
+    {arrow && <Marker position={arrow.point} interactive={false} zIndexOffset={-300} icon={L.divIcon({ className: 'flow-direction-arrow', iconSize: [arrowSize, arrowSize], iconAnchor: [arrowSize / 2, arrowSize / 2], html: `<svg width="${arrowSize}" height="${arrowSize}" viewBox="0 0 22 22" style="transform:rotate(${arrow.angle}deg)"><path d="M3 3 L20 11 L3 19 L7 11 Z" fill="${safeColor(color)}" stroke="white" stroke-width="1.4"/></svg>` })} />}
   </>;
 }
 export function FlowPaths({ annotations }: { annotations: MapAnnotation[] }) {
-  return <>{annotations.filter(item => item.kind === 'flow').map(item => <DirectedPath key={item.id} points={item.geometry} color={item.color} name={item.name} />)}</>;
+  return <>{annotations.filter(item => item.kind === 'flow').map(item => <DirectedPath key={item.id} points={item.geometry} color={item.color} name={item.name} width={annotationWidth(item)} />)}</>;
 }
-export function FlowPreview({ points, color }: { points: MapPoint[]; color: string }) {
-  return points.length > 1 ? <DirectedPath points={points} color={color} name="Pratinjau alur" /> : null;
+export function FlowPreview({ points, color, width = DEFAULT_FLOW_WIDTH }: { points: MapPoint[]; color: string; width?: number }) {
+  return points.length > 1 ? <DirectedPath points={points} color={color} name="Pratinjau alur" width={width} /> : null;
 }

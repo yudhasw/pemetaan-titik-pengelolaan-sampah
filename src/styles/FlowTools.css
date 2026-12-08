@@ -54,3 +54,8 @@
   max-width: 130px;
   font-size: 9px;
 }
+
+.flow-width-control output { float: right; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.flow-tools .flow-width-control input[type="range"] { width: 100%; padding: 0; margin: 8px 0; border: 0; accent-color: var(--primary); cursor: pointer; }
+.flow-width-sample { display: flex; height: 24px; align-items: center; padding: 0 8px; background: var(--bg-muted); border-radius: 6px; }
+.flow-width-sample i { display: block; width: 100%; border-top-style: solid; }

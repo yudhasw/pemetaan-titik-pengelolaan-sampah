@@ -4,16 +4,18 @@ import { CircleMarker, Polygon, useMap, useMapEvents } from 'react-leaflet';
 import { flowsApi, MapAnnotation, MapPoint, routeAlongRoad } from '../services/flows';
 import { TrashLocation } from '../types/location';
 import { FlowPreview } from './FlowPaths';
+import { annotationWidth, DEFAULT_FLOW_WIDTH, MIN_FLOW_WIDTH, MAX_FLOW_WIDTH } from '../../api/_lib/mapTypes';
 
 interface Props {
   locations: TrashLocation[];
   annotations: MapAnnotation[];
   onChange: (annotations: MapAnnotation[]) => void;
   onDrawingChange: (drawing: boolean) => void;
+  onEditingChange: (id: string | undefined) => void;
   error?: string;
   onRetry: () => void;
 }
-export function FlowTools({ locations, annotations, onChange, onDrawingChange, error, onRetry }: Props) {
+export function FlowTools({ locations, annotations, onChange, onDrawingChange, onEditingChange, error, onRetry }: Props) {
   const map = useMap();
   const panel = useRef<HTMLDivElement>(null);
   const controller = useRef<AbortController>();
@@ -24,6 +26,7 @@ export function FlowTools({ locations, annotations, onChange, onDrawingChange, e
   const [mode, setMode] = useState<'road' | 'manual'>('road');
   const [name, setName] = useState('');
   const [color, setColor] = useState('#ea580c');
+  const [strokeWidth, setStrokeWidth] = useState(DEFAULT_FLOW_WIDTH);
   const [points, setPoints] = useState<MapPoint[]>([]);
   const [geometry, setGeometry] = useState<MapPoint[]>([]);
   const [busy, setBusy] = useState(false);
@@ -36,6 +39,7 @@ export function FlowTools({ locations, annotations, onChange, onDrawingChange, e
     return () => controller.current?.abort();
   }, []);
   useEffect(() => { onDrawingChange(picking); return () => onDrawingChange(false); }, [picking, onDrawingChange]);
+  useEffect(() => { onEditingChange(editing && kind === 'flow' ? id : undefined); return () => onEditingChange(undefined); }, [editing, kind, id, onEditingChange]);
   useEffect(() => { map.getContainer().style.cursor = picking ? 'crosshair' : ''; return () => { map.getContainer().style.cursor = ''; }; }, [map, picking]);
   function changePoints(next: MapPoint[]) { setPoints(next); setGeometry([]); setMessage(''); }
   useMapEvents({ click(event) {
@@ -49,6 +53,7 @@ export function FlowTools({ locations, annotations, onChange, onDrawingChange, e
     setKind(item?.kind || (boundaryMode ? 'rw13-boundary' : 'flow'));
     setName(item?.name || (boundaryMode ? 'Batas RW 13 — digitasi foto' : ''));
     setColor(item?.color || (boundaryMode ? '#7c3aed' : '#ea580c'));
+    setStrokeWidth(item ? annotationWidth(item) : boundaryMode ? 2 : DEFAULT_FLOW_WIDTH);
     setMode(item?.mode || (boundaryMode ? 'manual' : 'road'));
     setPoints(item?.waypoints || []); setGeometry(item?.geometry || []); setMessage('');
   }
@@ -66,7 +71,7 @@ export function FlowTools({ locations, annotations, onChange, onDrawingChange, e
     if (picking) return;
     setBusy(true); setMessage('');
     try {
-      const item = await flowsApi.save({ kind, name, color, mode, waypoints: points, geometry }, id);
+      const item = await flowsApi.save({ kind, name, color, stroke_width: strokeWidth, mode, waypoints: points, geometry }, id);
       onChange([...annotations.filter(old => old.id !== item.id), item]);
       if (kind === 'rw13-boundary') map.fitBounds(L.latLngBounds(item.geometry), { padding: [30, 30] });
       cancel();
@@ -81,7 +86,7 @@ export function FlowTools({ locations, annotations, onChange, onDrawingChange, e
     finally { setBusy(false); }
   }
   return <>
-    {editing && kind === 'flow' && <FlowPreview points={geometry.length ? geometry : mode === 'manual' ? points : []} color={color} />}
+    {editing && kind === 'flow' && <FlowPreview points={geometry.length ? geometry : mode === 'manual' ? points : []} color={color} width={strokeWidth} />}
     {editing && kind === 'rw13-boundary' && points.length >= 3 && <Polygon positions={points} pathOptions={{ color, fillOpacity: .08, dashArray: '5 5' }} interactive={false} />}
     {editing && points.map((point, index) => <CircleMarker key={index} center={point} radius={5} pathOptions={{ color, fillColor: 'white', fillOpacity: 1 }} interactive={false} />)}
     <div className="flow-tools" ref={panel}>
@@ -98,6 +103,7 @@ export function FlowTools({ locations, annotations, onChange, onDrawingChange, e
           <h3>{kind === 'flow' ? (id ? 'Edit alur' : 'Alur baru') : 'Digitasi batas RW 13'}</h3>
           <label>Keterangan<input value={name} maxLength={100} disabled={busy} onChange={event => setName(event.target.value)} placeholder="Contoh: Pengumpulan organik" /></label>
           <label>Warna<input type="color" value={color} disabled={busy} onChange={event => setColor(event.target.value)} /></label>
+          {kind === 'flow' && <label className="flow-width-control" htmlFor="flow-stroke-width">Ketebalan garis <output htmlFor="flow-stroke-width">{strokeWidth} px</output><input id="flow-stroke-width" type="range" min={MIN_FLOW_WIDTH} max={MAX_FLOW_WIDTH} step={1} value={strokeWidth} disabled={busy} onChange={event => setStrokeWidth(Number(event.target.value))} /><span className="flow-width-sample" aria-hidden="true"><i style={{ borderTopWidth: strokeWidth, borderTopColor: color }} /></span></label>}
           {kind === 'flow' && <label>Cara menggambar<select value={mode} disabled={busy} onChange={event => { setMode(event.target.value as typeof mode); setGeometry([]); setPicking(false); }}><option value="road">Ikuti jalan / gang (jalan kaki)</option><option value="manual">Manual mengikuti klik peta</option></select></label>}
           {kind === 'flow' && <label>Tambahkan titik tersimpan<select disabled={busy} value="" onChange={event => { const location = locations.find(item => item.id === event.target.value); if (location) changePoints([...points, [location.latitude, location.longitude]]); }}><option value="">Pilih asal, perantara, atau tujuan…</option>{locations.map(location => <option key={location.id} value={location.id}>{location.label || location.waste_type}</option>)}</select></label>}
           <p className="flow-note">{kind === 'flow' ? 'Urutan klik: asal → titik perantara (opsional) → tujuan. Panah mengarah ke titik terakhir.' : 'Klik setiap sudut batas secara berurutan; bentuk akan ditutup otomatis. Foto acuan tidak memiliki koordinat, jadi cocokkan jalan dan sungai pada peta.'}</p>

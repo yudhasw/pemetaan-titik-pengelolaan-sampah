@@ -31,7 +31,7 @@ describe('Map annotations API', () => {
     const res = response(); await handler(request('POST'), res);
     expect(res.statusCode).toBe(201);
     expect(res.body.data.geometry).toHaveLength(3);
-    expect(repository.saveMapAnnotation).toHaveBeenCalledWith(payload, undefined);
+    expect(repository.saveMapAnnotation).toHaveBeenCalledWith({ ...payload, stroke_width: 4 }, undefined);
   });
   it('validates before writing and rejects malformed JSON', async () => {
     for (const body of [{ ...payload, color: '<script>' }, '{broken']) {
