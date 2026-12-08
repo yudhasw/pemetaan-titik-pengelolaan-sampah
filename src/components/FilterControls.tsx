@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { MAPPING_TYPES } from '../types/mapping';
 import { GeocodingResult, searchPlaces } from '../services/geocoding';
-import { FilterState, TrashCondition, TrashLocation, WasteType } from '../types/location';
+import { FilterState, TrashLocation, WasteType } from '../types/location';
 
 interface FilterControlsProps {
   filters: FilterState;
@@ -29,17 +29,10 @@ const WASTE_TYPE_OPTIONS: Array<WasteType | 'Semua'> = [
   'Lainnya',
 ];
 
-const CONDITION_OPTIONS: Array<{ value: TrashCondition | 'Semua'; label: string }> = [
-  { value: 'Semua', label: 'Semua Status' },
-  { value: 'Baik', label: '🟢 Baik (Aktif)' },
-  { value: 'Penuh', label: '🟠 Penuh (Kapasitas Maks)' },
-  { value: 'Rusak', label: '🔴 Perlu Perbaikan' },
-];
-
 export const FilterControls: React.FC<FilterControlsProps> = ({
   filters,
   onChange,
-  stats,
+
   allLocations = [],
   onSelectLocation,
   onSelectPlace,
@@ -225,9 +218,6 @@ export const FilterControls: React.FC<FilterControlsProps> = ({
                     <div className="autocomplete-item-content">
                       <div className="autocomplete-item-title">
                         {loc.label || 'Inisiatif Pengelolaan Sampah'}
-                        <span className={`badge-mini badge-${loc.condition.toLowerCase()}`}>
-                          {loc.condition}
-                        </span>
                       </div>
                       <div className="autocomplete-item-sub">
                         {loc.waste_type} {loc.address ? `• ${loc.address}` : ''}
@@ -287,37 +277,6 @@ export const FilterControls: React.FC<FilterControlsProps> = ({
       {/* Dropdown Filters Group */}
       <div className="filter-dropdowns-group">
         {/* Status Dropdown */}
-        <div className="filter-select-wrapper">
-          <select
-            className="filter-select"
-            value={filters.condition}
-            onChange={(e) =>
-              onChange({
-                ...filters,
-                condition: e.target.value as TrashCondition | 'Semua',
-              })
-            }
-            aria-label="Filter Kondisi Status"
-          >
-            {CONDITION_OPTIONS.map((c) => {
-              const count =
-                c.value === 'Semua'
-                  ? stats.total
-                  : c.value === 'Baik'
-                  ? stats.baik
-                  : c.value === 'Penuh'
-                  ? stats.penuh
-                  : stats.rusak;
-
-              return (
-                <option key={c.value} value={c.value}>
-                  {c.label} ({count})
-                </option>
-              );
-            })}
-          </select>
-        </div>
-
         {/* Tempat Pengelolaan Dropdown */}
         <div className="filter-select-wrapper">
           <select

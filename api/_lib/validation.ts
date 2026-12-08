@@ -102,6 +102,11 @@ export function validateCreateLocation(payload: unknown): ValidationResult<Creat
   const description = sanitizeText(p.description, 500);
   const address = sanitizeText(p.address, 500);
   const gmaps_url = sanitizeText(p.gmaps_url, 500);
+  const marker_label = sanitizeText(p.marker_label, 100);
+  const marker_color = typeof p.marker_color === 'string' ? p.marker_color : undefined;
+  if (p.marker_color !== undefined && (!marker_color || !/^#[0-9a-f]{6}$/i.test(marker_color))) {
+    errors.marker_color = 'Warna harus berupa kode hex, misalnya #16a34a.';
+  }
 
   if (Object.keys(errors).length > 0) {
     return { valid: false, errors };
@@ -119,6 +124,8 @@ export function validateCreateLocation(payload: unknown): ValidationResult<Creat
       description,
       address,
       gmaps_url,
+      marker_color,
+      marker_label,
     },
   };
 }
@@ -192,6 +199,12 @@ export function validateUpdateLocation(payload: unknown): ValidationResult<Updat
   if ('gmaps_url' in p) {
     updateData.gmaps_url = sanitizeText(p.gmaps_url, 500) || '';
   }
+  if ('marker_color' in p) {
+    if (typeof p.marker_color !== 'string' || !/^#[0-9a-f]{6}$/i.test(p.marker_color)) {
+      errors.marker_color = 'Warna harus berupa kode hex, misalnya #16a34a.';
+    } else updateData.marker_color = p.marker_color;
+  }
+  if ('marker_label' in p) updateData.marker_label = sanitizeText(p.marker_label, 100) || '';
 
   if (Object.keys(errors).length > 0) {
     return { valid: false, errors };

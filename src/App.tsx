@@ -12,6 +12,8 @@ import { belongsToMapping, FLOW_TYPES, MAPPING_VIEWS, MappingView, SPATIAL_TYPES
 import { Toast, ToastMessage } from './components/Toast';
 import { useAuth } from './hooks/useAuth';
 import { useLocations } from './hooks/useLocations';
+import { useMapAnnotations } from './hooks/useMapAnnotations';
+import { markerStyle } from './services/markerStyle';
 import { GeocodingResult } from './services/geocoding';
 import {
   CreateLocationDto,
@@ -25,9 +27,11 @@ import './styles/MapView.css';
 import './styles/LocationForm.css';
 import './styles/LocationList.css';
 import './styles/MappingWorkspace.css';
+import './styles/FlowTools.css';
 
 export const App: React.FC = () => {
   const { isAuthenticated, loading: authLoading, login, logout } = useAuth();
+  const mapAnnotations = useMapAnnotations(isAuthenticated === true);
   const {
     locations: filteredLocations,
     allLocations: storedLocations,
@@ -199,7 +203,8 @@ export const App: React.FC = () => {
       'ID',
       'Nama Inisiatif',
       'Tempat Pengelolaan',
-      'Kondisi',
+      'Warna Titik',
+      'Keterangan Warna',
       'Alamat Lengkap',
       'Link Google Maps',
       'Latitude',
@@ -211,7 +216,8 @@ export const App: React.FC = () => {
       `"${loc.id}"`,
       `"${(loc.label || 'Tanpa Nama').replace(/"/g, '""')}"`,
       `"${(loc.waste_type || '').replace(/"/g, '""')}"`,
-      `"${loc.condition}"`,
+      `"${markerStyle(loc).color}"`,
+      `"${markerStyle(loc).label.replace(/"/g, '""')}"`,
       `"${(loc.address || '').replace(/"/g, '""')}"`,
       `"${loc.gmaps_url || `https://www.google.com/maps?q=${loc.latitude},${loc.longitude}`}"`,
       loc.latitude,
@@ -371,6 +377,11 @@ export const App: React.FC = () => {
       {activeMapping === 'institutions' ? <InstitutionalMapping /> : activeMapping === 'seasonal' ? <SeasonalCalendar /> : activeView === 'map' ? (
         <MapView
           key={activeMapping}
+          flowMapping={activeMapping === 'flow'}
+          annotations={mapAnnotations.annotations}
+          onAnnotationsChange={mapAnnotations.setAnnotations}
+          annotationError={mapAnnotations.error}
+          onRetryAnnotations={mapAnnotations.refresh}
           locations={locations}
           loading={locationsLoading}
           isAddingMode={isAddingMode}
@@ -439,6 +450,7 @@ export const App: React.FC = () => {
         onClose={() => setIsMapExportModalOpen(false)}
         locations={allLocations}
         stats={stats}
+        annotations={activeMapping === 'flow' ? mapAnnotations.annotations : []}
       />
 
       <Toast toasts={toasts} onDismiss={dismissToast} />

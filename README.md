@@ -341,3 +341,14 @@ Menggunakan Google Sheets sebagai basis data backend sangat praktis dan mudah di
 ---
 
 **PTPS** — Dikembangkan dengan standar rekayasa perangkat lunak modern untuk mendukung kebersihan lingkungan dan efisiensi pengelolaan sampah wilayah.
+
+## Pembaruan peta tematik
+
+- Area di luar Tamansari tetap terlihat dengan lapisan gelap. Batas kelurahan berasal dari OpenStreetMap.
+- Warna titik dan keterangan legenda diatur lewat form Tambah/Edit. Status kondisi tidak lagi ditampilkan pada peta, pencarian, daftar, atau ekspor; kolom lama `condition` tetap dipertahankan untuk kompatibilitas data.
+- Worksheet lokasi kini menggunakan A–N: kolom M = `marker_color` (hex `#RRGGBB`), N = `marker_label`. Data A–L tetap pada posisi semula. Titik lama tanpa pengaturan warna memakai hijau dan kategori sebagai keterangan.
+- Peta aliran memiliki panel **Buat alur**: pilih titik asal, titik perantara, lalu tujuan. Titik dapat dipilih dari daftar lokasi atau dengan klik peta. Tekan **Pratinjau**, lalu **Simpan**.
+- Mode **Ikuti jalan / gang** menggunakan rute jalan kaki OSRM/FOSSGIS dari data OSM. Koordinat dikirim ke layanan publik hanya ketika pengguna meminta pratinjau. Gang yang belum dipetakan dapat digambar melalui mode manual. Kegagalan routing ditampilkan sebagai error; sistem tidak menggantinya diam-diam dengan garis lurus.
+- Endpoint routing dapat dikonfigurasi lewat `VITE_ROUTING_URL`. Layanan default: `https://routing.openstreetmap.de/routed-foot/route/v1/driving`. Atribusi dan ketentuan: https://routing.openstreetmap.de/about.html.
+- Alur dan batas partisipatif disimpan di worksheet `waste_flows` pada spreadsheet yang sama, melalui endpoint `/api/flows` dengan autentikasi dan validasi origin. Worksheet dibuat otomatis; nama dapat diganti dengan `GOOGLE_FLOW_SHEET_NAME`. Geometri disimpan sebagai JSON koordinat `[latitude, longitude]`. Penghapusan memakai `deleted_at`.
+- **RW 13:** penelusuran sumber publik belum menghasilkan poligon yang dapat diverifikasi. Foto pengguna telah dikonfirmasi sebagai acuan batas, tetapi belum memiliki titik kontrol berkoordinat. Panel **Gambar batas RW** memungkinkan digitasi batas pada peta, menyimpan hasilnya, dan memfokuskan peta secara otomatis pada batas tersimpan. Hasil ini berstatus digitasi partisipatif yang memerlukan verifikasi lapangan, bukan batas administratif resmi.

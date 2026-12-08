@@ -11,19 +11,19 @@ export const TAMANSARI_BOUNDS = latLngBounds(rings[0]);
 const world: LatLngTuple[] = [[-85, -180], [-85, 180], [85, 180], [85, -180]];
 
 /** Shared by the interactive map and its printable export. */
-export function TamansariBoundary() {
+export function TamansariBoundary({ focusGeometry }: { focusGeometry?: LatLngTuple[] }) {
   const map = useMap();
 
   useEffect(() => {
-    map.fitBounds(TAMANSARI_BOUNDS, { padding: [24, 24], animate: false });
-  }, [map]);
+    map.fitBounds(focusGeometry?.length ? latLngBounds(focusGeometry) : TAMANSARI_BOUNDS, { padding: [24, 24], animate: false });
+  }, [map, focusGeometry]);
 
   return (
-    <Pane name="tamansari-boundary" style={{ zIndex: 650, pointerEvents: 'none' }}>
+    <Pane name="tamansari-boundary" style={{ zIndex: 350, pointerEvents: 'none' }}>
       <Polygon
         positions={[world, ...rings]}
         interactive={false}
-        pathOptions={{ stroke: false, fillColor: '#ffffff', fillOpacity: 1, fillRule: 'evenodd' }}
+        pathOptions={{ stroke: false, fillColor: '#0f172a', fillOpacity: 0.5, fillRule: 'evenodd' }}
       />
       <Polygon
         positions={rings}

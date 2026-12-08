@@ -95,6 +95,7 @@ describe('Google Sheets Logic Unit Tests (with Mocks)', () => {
         spreadsheets: {
           values: {
             append: appendMock,
+            get: vi.fn().mockResolvedValue({ data: { values: [Array(14).fill('header')] } }),
           },
         },
       } as any;
@@ -119,7 +120,7 @@ describe('Google Sheets Logic Unit Tests (with Mocks)', () => {
 
       const appendCall = appendMock.mock.calls[0][0];
       expect(appendCall.valueInputOption).toBe('RAW');
-      expect(appendCall.range).toBe("'trash_locations'!A:L");
+      expect(appendCall.range).toBe("'trash_locations'!A:N");
 
       const writtenRow = appendCall.requestBody.values[0];
       expect(writtenRow[0]).toBe(newLoc.id);
@@ -169,7 +170,7 @@ describe('Google Sheets Logic Unit Tests (with Mocks)', () => {
       expect(updateMock).toHaveBeenCalledTimes(1);
       const updateCall = updateMock.mock.calls[0][0];
       // Row 1 is header, id-101 is index 0 -> row 2
-      expect(updateCall.range).toBe("'trash_locations'!B2:L2");
+      expect(updateCall.range).toBe("'trash_locations'!B2:N2");
       expect(updateCall.valueInputOption).toBe('RAW');
     });
 

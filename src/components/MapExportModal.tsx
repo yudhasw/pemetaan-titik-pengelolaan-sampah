@@ -1,10 +1,15 @@
 import * as htmlToImage from 'html-to-image';
 import React, { useEffect, useRef, useState } from 'react';
 import { CircleMarker, MapContainer, TileLayer } from 'react-leaflet';
+import { markerLegend, markerStyle } from '../services/markerStyle';
 import { TrashLocation } from '../types/location';
 import { TamansariBoundary } from './TamansariBoundary';
+import { FlowPaths } from './FlowPaths';
+import { MapAnnotation } from '../services/flows';
+import { Polygon } from 'react-leaflet';
 
 interface MapExportModalProps {
+  annotations?: MapAnnotation[];
   isOpen: boolean;
   onClose: () => void;
   locations: TrashLocation[];
@@ -21,6 +26,7 @@ const TAMANSARI_CENTER: [number, number] = [-6.8998, 107.6086];
 const TAMANSARI_ZOOM = 15;
 
 export const MapExportModal: React.FC<MapExportModalProps> = ({
+  annotations = [],
   isOpen,
   onClose,
   locations,
@@ -184,15 +190,11 @@ export const MapExportModal: React.FC<MapExportModalProps> = ({
                     />
 
                     {/* Render titik-titik inisiatif persampahan */}
-                    <TamansariBoundary />
+                    <TamansariBoundary focusGeometry={annotations.find(item => item.kind === 'rw13-boundary')?.geometry} />
+                    <FlowPaths annotations={annotations} />
+                    {annotations.filter(item => item.kind === 'rw13-boundary').map(item => <Polygon key={item.id} positions={item.geometry} pathOptions={{ color: item.color, dashArray: '6 5', fillOpacity: .03 }} interactive={false} />)}
                     {locations.map((loc) => {
-                      const color =
-                        loc.condition === 'Baik'
-                          ? '#10B981'
-                          : loc.condition === 'Penuh'
-                          ? '#F59E0B'
-                          : '#EF4444';
-
+                      const color = markerStyle(loc).color;
                       return (
                         <CircleMarker
                           key={loc.id}
@@ -236,41 +238,10 @@ export const MapExportModal: React.FC<MapExportModalProps> = ({
                     <h2 className="gis-legend-heading">Legenda</h2>
 
                     <div className="gis-legend-section">
-                      <span className="gis-section-label">Kondisi / Status Inisiatif:</span>
-                      <div className="gis-legend-item">
-                        <span className="legend-symbol symbol-dot symbol-green"></span>
-                        <span className="legend-name">🟢 Baik (Aktif): <strong>{stats.baik}</strong> titik</span>
-                      </div>
-                      <div className="gis-legend-item">
-                        <span className="legend-symbol symbol-dot symbol-orange"></span>
-                        <span className="legend-name">🟠 Penuh (Kapasitas Maks): <strong>{stats.penuh}</strong> titik</span>
-                      </div>
-                      <div className="gis-legend-item">
-                        <span className="legend-symbol symbol-dot symbol-red"></span>
-                        <span className="legend-name">🔴 Perlu Perbaikan: <strong>{stats.rusak}</strong> titik</span>
-                      </div>
+                      <span className="gis-section-label">Titik pemetaan ({stats.total}):</span>
+                      {markerLegend(locations).map(entry => <div className="gis-legend-item" key={`${entry.color}:${entry.label}`}><span className="legend-symbol symbol-dot" style={{ background: entry.color }} /><span className="legend-name">{entry.label} ({entry.count})</span></div>)}
+                      {annotations.map(item => <div className="gis-legend-item" key={item.id}><span style={{ color: item.color }}>→</span><span className="legend-name">{item.name}</span></div>)}
                     </div>
-
-                    <div className="gis-legend-section">
-                      <span className="gis-section-label">Fasilitas / Tempat Pengelolaan:</span>
-                      <div className="gis-legend-item">
-                        <span className="legend-symbol symbol-box bg-maggot"></span>
-                        <span className="legend-name">Budidaya Maggot</span>
-                      </div>
-                      <div className="gis-legend-item">
-                        <span className="legend-symbol symbol-box bg-kompos"></span>
-                        <span className="legend-name">Pengomposan</span>
-                      </div>
-                      <div className="gis-legend-item">
-                        <span className="legend-symbol symbol-box bg-banksampah"></span>
-                        <span className="legend-name">Bank Sampah</span>
-                      </div>
-                      <div className="gis-legend-item">
-                        <span className="legend-symbol symbol-box bg-tps3r"></span>
-                        <span className="legend-name">TPS3R / Pemilahan</span>
-                      </div>
-                    </div>
-
                     <div className="gis-legend-section">
                       <span className="gis-section-label">Batas Wilayah & Transportasi:</span>
                       <div className="gis-legend-item">

@@ -1,4 +1,5 @@
 import React from 'react';
+import { markerStyle } from '../services/markerStyle';
 import { TrashLocation } from '../types/location';
 
 interface LocationPopupProps {
@@ -24,29 +25,13 @@ export const LocationPopup: React.FC<LocationPopupProps> = ({
     }
   };
 
-  const conditionBadges = {
-    Baik: 'badge-success',
-    Penuh: 'badge-warning',
-    Rusak: 'badge-danger',
-  };
-
-  const conditionLabels = {
-    Baik: 'Baik (Aktif)',
-    Penuh: 'Penuh (Maksimal)',
-    Rusak: 'Perlu Perbaikan',
-  };
-
   return (
     <div className="location-popup">
       <div className="popup-header">
         <h3 className="popup-title">
           {location.label || 'Inisiatif Pengelolaan Sampah'}
         </h3>
-        <span
-          className={`badge ${conditionBadges[location.condition] || 'badge-default'}`}
-        >
-          {conditionLabels[location.condition] || location.condition}
-        </span>
+        <span className="marker-label-badge"><i style={{ background: markerStyle(location).color }} />{markerStyle(location).label}</span>
       </div>
 
       <div className="popup-body">

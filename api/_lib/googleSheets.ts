@@ -15,6 +15,8 @@ export const SHEET_COLUMNS = [
   'deleted_at',
   'address',
   'gmaps_url',
+  'marker_color',
+  'marker_label',
 ] as const;
 
 export interface GoogleSheetsConfig {
@@ -133,14 +135,14 @@ export async function ensureSheetAndHeaders(
 
     const headerRes = await sheets.spreadsheets.values.get({
       spreadsheetId,
-      range: `'${sheetName}'!A1:L1`,
+      range: `'${sheetName}'!A1:N1`,
     });
 
     const headers = headerRes.data?.values?.[0];
-    if (!headers || headers.length < 12 || !headers[0]) {
+    if (!headers || headers.length < 14 || !headers[0]) {
       await sheets.spreadsheets.values.update({
         spreadsheetId,
-        range: `'${sheetName}'!A1:L1`,
+        range: `'${sheetName}'!A1:N1`,
         valueInputOption: 'RAW',
         requestBody: {
           values: [Array.from(SHEET_COLUMNS)],
@@ -182,6 +184,8 @@ export function rowToTrashLocation(row: any[]): TrashLocation | null {
     deleted_at: row[9] ? String(row[9]) : undefined,
     address: row[10] ? String(row[10]) : undefined,
     gmaps_url: gmapsUrl,
+    marker_color: row[12] && /^#[0-9a-f]{6}$/i.test(String(row[12])) ? String(row[12]) : undefined,
+    marker_label: row[13] ? String(row[13]) : undefined,
   };
 }
 
@@ -196,7 +200,7 @@ export async function getAllLocations(
   try {
     const response = await sheets.spreadsheets.values.get({
       spreadsheetId: config.spreadsheetId,
-      range: `'${config.sheetName}'!A2:L`,
+      range: `'${config.sheetName}'!A2:N`,
     });
     rows = response.data.values || [];
   } catch (err: any) {
@@ -205,7 +209,7 @@ export async function getAllLocations(
       try {
         const retryRes = await sheets.spreadsheets.values.get({
           spreadsheetId: config.spreadsheetId,
-          range: `'${config.sheetName}'!A2:L`,
+          range: `'${config.sheetName}'!A2:N`,
         });
         rows = retryRes.data.values || [];
       } catch {
@@ -238,6 +242,7 @@ export async function createLocation(
 ): Promise<TrashLocation> {
   const config = getGoogleSheetsConfig(configOverride);
   const sheets = sheetsClient || getGoogleSheetsClient();
+  await ensureSheetAndHeaders(sheets, config.spreadsheetId, config.sheetName);
 
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
@@ -258,12 +263,14 @@ export async function createLocation(
     '',
     address,
     gmapsUrl,
+    dto.marker_color || '',
+    dto.marker_label || '',
   ];
 
   try {
     await sheets.spreadsheets.values.append({
       spreadsheetId: config.spreadsheetId,
-      range: `'${config.sheetName}'!A:L`,
+      range: `'${config.sheetName}'!A:N`,
       valueInputOption: 'RAW',
       insertDataOption: 'INSERT_ROWS',
       requestBody: {
@@ -275,7 +282,7 @@ export async function createLocation(
       await ensureSheetAndHeaders(sheets, config.spreadsheetId, config.sheetName);
       await sheets.spreadsheets.values.append({
         spreadsheetId: config.spreadsheetId,
-        range: `'${config.sheetName}'!A:L`,
+        range: `'${config.sheetName}'!A:N`,
         valueInputOption: 'RAW',
         insertDataOption: 'INSERT_ROWS',
         requestBody: {
@@ -297,6 +304,8 @@ export async function createLocation(
     description: dto.description || undefined,
     address: address || undefined,
     gmaps_url: gmapsUrl,
+    marker_color: dto.marker_color,
+    marker_label: dto.marker_label,
     created_at: now,
     updated_at: now,
   };
@@ -312,7 +321,7 @@ export async function updateLocation(
 
   const response = await sheets.spreadsheets.values.get({
     spreadsheetId: config.spreadsheetId,
-    range: `'${config.sheetName}'!A2:L`,
+    range: `'${config.sheetName}'!A2:N`,
   });
 
   const rows = response.data.values || [];
@@ -366,11 +375,13 @@ export async function updateLocation(
     existingRow[9] || '',
     updatedAddress,
     updatedGmapsUrl,
+    dto.marker_color ?? existingLoc.marker_color ?? '',
+    dto.marker_label ?? existingLoc.marker_label ?? '',
   ];
 
   await sheets.spreadsheets.values.update({
     spreadsheetId: config.spreadsheetId,
-    range: `'${config.sheetName}'!B${targetRowIndex}:L${targetRowIndex}`,
+    range: `'${config.sheetName}'!B${targetRowIndex}:N${targetRowIndex}`,
     valueInputOption: 'RAW',
     requestBody: {
       values: [updatedValues],
@@ -387,6 +398,8 @@ export async function updateLocation(
     description: updatedDescription || undefined,
     address: updatedAddress || undefined,
     gmaps_url: updatedGmapsUrl,
+    marker_color: dto.marker_color ?? existingLoc.marker_color,
+    marker_label: dto.marker_label ?? existingLoc.marker_label,
     created_at: existingLoc.created_at,
     updated_at: now,
   };
@@ -406,7 +419,7 @@ export async function softDeleteLocation(
 
   const response = await sheets.spreadsheets.values.get({
     spreadsheetId: config.spreadsheetId,
-    range: `'${config.sheetName}'!A2:L`,
+    range: `'${config.sheetName}'!A2:N`,
   });
 
   const rows = response.data.values || [];

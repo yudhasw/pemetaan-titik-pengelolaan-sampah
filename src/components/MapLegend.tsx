@@ -1,48 +1,17 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { TrashLocation } from '../types/location';
+import { markerLegend } from '../services/markerStyle';
 
-export const MapLegend: React.FC = () => {
+export function MapLegend({ locations }: { locations: TrashLocation[] }) {
   const [collapsed, setCollapsed] = useState(false);
-
-  return (
-    <div className={`map-legend ${collapsed ? 'legend-collapsed' : ''}`}>
-      <div className="legend-header" onClick={() => setCollapsed(!collapsed)}>
-        <span className="legend-title">Legenda Peta</span>
-        <button
-          type="button"
-          className="legend-toggle-btn"
-          aria-label={collapsed ? 'Buka legenda' : 'Tutup legenda'}
-        >
-          {collapsed ? '▲' : '▼'}
-        </button>
-      </div>
-
-      {!collapsed && (
-        <div className="legend-body">
-          <div className="legend-section">
-            <span className="legend-subtitle">Kondisi / Status Inisiatif:</span>
-            <div className="legend-item">
-              <span className="legend-marker marker-green"></span>
-              <span className="legend-label">Baik (Aktif Beroperasi)</span>
-            </div>
-            <div className="legend-item">
-              <span className="legend-marker marker-orange"></span>
-              <span className="legend-label">Penuh (Kapasitas Maksimal)</span>
-            </div>
-            <div className="legend-item">
-              <span className="legend-marker marker-red"></span>
-              <span className="legend-label">Perlu Perbaikan / Non-aktif</span>
-            </div>
-          </div>
-
-          <div className="legend-section">
-            <span className="legend-subtitle">Status Penanda:</span>
-            <div className="legend-item">
-              <span className="legend-marker marker-blue-dashed"></span>
-              <span className="legend-label">Titik Baru / Dapat Digeser</span>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-};
+  return <div className={`map-legend ${collapsed ? 'legend-collapsed' : ''}`}>
+    <button className="legend-header legend-header-button" onClick={() => setCollapsed(!collapsed)} aria-expanded={!collapsed}>
+      <span>Legenda titik</span><span aria-hidden="true">{collapsed ? '+' : '−'}</span>
+    </button>
+    {!collapsed && <div className="legend-body custom-legend-body">
+      {markerLegend(locations).map(entry => <div className="legend-item" key={`${entry.color}:${entry.label}`}><i className="custom-legend-dot" style={{ background: entry.color }} /><span>{entry.label} <small>({entry.count})</small></span></div>)}
+      {!locations.length && <p>Belum ada titik. Atur warna dan keterangan saat menambah lokasi.</p>}
+      <p className="legend-hint">Warna dan keterangan dapat diubah melalui Edit titik.</p>
+    </div>}
+  </div>;
+}

@@ -1,0 +1,32 @@
+.pin-dot-core { width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+.marker-label-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; line-height: 1.5; color: var(--text-secondary); }
+.marker-label-badge i, .custom-legend-dot { display: inline-block; width: 12px; height: 12px; border: 1px solid #0002; border-radius: 50%; flex-shrink: 0; }
+.legend-header-button { width: 100%; border: none; background: transparent; color: inherit; font: inherit; cursor: pointer; gap: 14px; }
+.custom-legend-body { max-height: 220px; overflow-y: auto; }
+.custom-legend-body .legend-item { margin: 8px 0; align-items: flex-start; }
+.custom-legend-body .custom-legend-dot { margin-top: 2px; }
+.legend-hint { font-size: 10px; color: var(--text-muted); line-height: 1.5; margin-top: 10px; }
+.marker-style-editor input[type="color"] { display: block; width: 64px; height: 38px; padding: 3px; background: white; border: 1px solid var(--border-color); border-radius: 6px; margin-bottom: 12px; }
+.flow-tools { position: absolute; top: 14px; right: 14px; width: 310px; max-width: calc(100% - 28px); z-index: 800; border: 1px solid var(--border-color); border-radius: 12px; background: white; box-shadow: var(--shadow-md); font-family: var(--font-sans); color: var(--text-main); }
+.flow-tools-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 13px 16px; border: 0; background: transparent; font: 600 13px var(--font-sans); cursor: pointer; color: inherit; }
+.flow-tools-body { padding: 0 16px 16px; max-height: min(64vh, 550px); overflow-y: auto; }
+.flow-tools h3 { font-size: 14px; margin: 12px 0; }
+.flow-tools label { display: block; margin: 10px 0; font-size: 12px; font-weight: 500; }
+.flow-tools label input:not([type="color"]), .flow-tools select { display: block; width: 100%; margin-top: 5px; padding: 9px; border: 1px solid var(--border-color); border-radius: 7px; background: white; font: 12px var(--font-sans); color: inherit; }
+.flow-tools input[type="color"] { display: block; margin-top: 6px; width: 58px; height: 34px; border: 1px solid var(--border-color); background: white; border-radius: 5px; }
+.flow-note, .flow-attribution { color: var(--text-muted); font-size: 11px; line-height: 1.6; margin: 8px 0; }
+.flow-attribution { border-top: 1px solid var(--border-color); padding-top: 10px; margin-bottom: 0; font-size: 10px; }
+.flow-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.flow-actions .btn { min-height: 34px; font-size: 11px; }
+.flow-list { list-style: none; margin: 8px 0; }
+.flow-list li { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--border-color); font-size: 11px; }
+.flow-list li > i { width: 20px; height: 3px; flex-shrink: 0; }
+.flow-list li > span { flex: 1; overflow-wrap: anywhere; }
+.flow-list small { display: block; font-size: 10px; color: var(--text-muted); margin-top: 3px; }
+.flow-list button, .flow-error button { border: 0; background: transparent; font: 11px var(--font-sans); padding: 5px; cursor: pointer; color: #047857; }
+.flow-error { background: #fff1f2; color: #9f1239; border-radius: 7px; padding: 10px; font-size: 11px; line-height: 1.6; }
+@media (max-width: 640px) {
+  .flow-tools { top: 10px; right: 10px; width: 270px; }
+  .flow-tools-body { max-height: 42vh; }
+  .map-legend { max-width: 180px; }
+}

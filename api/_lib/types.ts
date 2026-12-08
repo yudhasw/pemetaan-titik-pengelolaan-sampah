@@ -23,6 +23,8 @@ export interface TrashLocation {
   description?: string;
   address?: string;
   gmaps_url?: string;
+  marker_color?: string;
+  marker_label?: string;
   created_at: string;
   updated_at: string;
   deleted_at?: string;
@@ -37,6 +39,8 @@ export interface CreateLocationDto {
   description?: string;
   address?: string;
   gmaps_url?: string;
+  marker_color?: string;
+  marker_label?: string;
 }
 
 export interface UpdateLocationDto {
@@ -49,6 +53,8 @@ export interface UpdateLocationDto {
   description?: string;
   address?: string;
   gmaps_url?: string;
+  marker_color?: string;
+  marker_label?: string;
 }
 
 export interface ApiResponse<T = any> {

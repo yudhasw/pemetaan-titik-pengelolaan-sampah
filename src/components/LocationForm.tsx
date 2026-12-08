@@ -3,7 +3,7 @@ import { reverseGeocode } from '../services/geocoding';
 import { MAPPING_TYPES } from '../types/mapping';
 import {
   CreateLocationDto,
-  TrashCondition,
+
   TrashLocation,
   UpdateLocationDto,
   WasteType,
@@ -55,9 +55,8 @@ export const LocationForm: React.FC<LocationFormProps> = ({
     isPreset ? '' : initialWasteType === 'Lainnya' ? '' : initialWasteType
   );
 
-  const [condition, setCondition] = useState<TrashCondition>(
-    initialData?.condition || 'Baik'
-  );
+  const [markerColor, setMarkerColor] = useState(initialData?.marker_color || '#16a34a');
+  const [markerLabel, setMarkerLabel] = useState(initialData?.marker_label || '');
   const [label, setLabel] = useState(initialData?.label || '');
   const [description, setDescription] = useState(
     initialData?.description || ''
@@ -99,7 +98,8 @@ export const LocationForm: React.FC<LocationFormProps> = ({
         setCustomValue(initialData.waste_type === 'Lainnya' ? '' : initialData.waste_type);
       }
 
-      setCondition(initialData.condition);
+      setMarkerColor(initialData.marker_color || '#16a34a');
+      setMarkerLabel(initialData.marker_label || '');
       setLabel(initialData.label || '');
       setDescription(initialData.description || '');
       setAddress(initialData.address || '');
@@ -108,7 +108,7 @@ export const LocationForm: React.FC<LocationFormProps> = ({
     } else if (lat && lng && !address) {
       handleAutoFetchAddress();
     }
-  }, [initialData, lat, lng]);
+  }, [initialData, initialAddress]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -143,7 +143,9 @@ export const LocationForm: React.FC<LocationFormProps> = ({
           latitude: lat,
           longitude: lng,
           waste_type: finalWasteType,
-          condition,
+          condition: initialData?.condition || 'Baik',
+          marker_color: markerColor,
+          marker_label: markerLabel.trim() || finalWasteType,
           label: label.trim() || undefined,
           description: description.trim() || undefined,
           address: address.trim() || undefined,
@@ -154,7 +156,9 @@ export const LocationForm: React.FC<LocationFormProps> = ({
           latitude: lat,
           longitude: lng,
           waste_type: finalWasteType,
-          condition,
+          condition: initialData?.condition || 'Baik',
+          marker_color: markerColor,
+          marker_label: markerLabel.trim() || finalWasteType,
           label: label.trim() || undefined,
           description: description.trim() || undefined,
           address: address.trim() || undefined,
@@ -292,74 +296,14 @@ export const LocationForm: React.FC<LocationFormProps> = ({
             )}
           </div>
 
-          {/* Kondisi / Status Operasional */}
-          <div className="form-group">
-            <label className="form-label">
-              Kondisi / Status Inisiatif <span className="req">*</span>
-            </label>
-            <div className="condition-radio-group">
-              <label
-                className={`condition-radio-card condition-baik ${
-                  condition === 'Baik' ? 'selected' : ''
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="condition"
-                  value="Baik"
-                  checked={condition === 'Baik'}
-                  onChange={() => setCondition('Baik')}
-                  disabled={saving}
-                />
-                <span className="condition-indicator dot-green"></span>
-                <div className="condition-info">
-                  <span className="condition-name">Baik / Aktif</span>
-                  <span className="condition-desc">Beroperasi lancar dan fasilitas memadai</span>
-                </div>
-              </label>
-
-              <label
-                className={`condition-radio-card condition-penuh ${
-                  condition === 'Penuh' ? 'selected' : ''
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="condition"
-                  value="Penuh"
-                  checked={condition === 'Penuh'}
-                  onChange={() => setCondition('Penuh')}
-                  disabled={saving}
-                />
-                <span className="condition-indicator dot-orange"></span>
-                <div className="condition-info">
-                  <span className="condition-name">Penuh / Kapasitas Maksimal</span>
-                  <span className="condition-desc">Memerlukan pengangkutan atau perluasan penampungan</span>
-                </div>
-              </label>
-
-              <label
-                className={`condition-radio-card condition-rusak ${
-                  condition === 'Rusak' ? 'selected' : ''
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="condition"
-                  value="Rusak"
-                  checked={condition === 'Rusak'}
-                  onChange={() => setCondition('Rusak')}
-                  disabled={saving}
-                />
-                <span className="condition-indicator dot-red"></span>
-                <div className="condition-info">
-                  <span className="condition-name">Rusak / Tidak Aktif</span>
-                  <span className="condition-desc">Perlu perbaikan wadah/tempat atau pembinaan ulang</span>
-                </div>
-              </label>
-            </div>
+          {/* Custom point color and legend meaning */}
+          <div className="form-group marker-style-editor">
+            <label className="form-label" htmlFor="marker-color">Warna titik</label>
+            <input id="marker-color" type="color" value={markerColor} onChange={event => setMarkerColor(event.target.value)} disabled={saving} />
+            <label className="form-label" htmlFor="marker-legend-label">Keterangan warna pada legenda</label>
+            <input id="marker-legend-label" className="form-control" value={markerLabel} onChange={event => setMarkerLabel(event.target.value)} placeholder="Contoh: Tempat sampah, sumber air, rumah warga" maxLength={100} disabled={saving} />
+            <span className="form-help">Jika kosong, legenda memakai kategori titik. Gunakan warna dan keterangan yang sama untuk kelompok yang sama.</span>
           </div>
-
           {/* Nama / Label Lokasi */}
           <div className="form-group">
             <label className="form-label" htmlFor="location-label">

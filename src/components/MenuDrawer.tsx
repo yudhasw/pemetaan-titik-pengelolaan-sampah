@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { MAPPING_TYPES } from '../types/mapping';
-import { FilterState, TrashCondition, WasteType } from '../types/location';
+import { FilterState, WasteType } from '../types/location';
 
 interface MenuDrawerProps {
   isOpen: boolean;
@@ -35,19 +35,12 @@ const WASTE_TYPE_OPTIONS: Array<WasteType | 'Semua'> = [
   'Lainnya',
 ];
 
-const CONDITION_OPTIONS: Array<{ value: TrashCondition | 'Semua'; label: string; dotClass: string }> = [
-  { value: 'Semua', label: 'Semua Status', dotClass: 'dot-gray' },
-  { value: 'Baik', label: '🟢 Baik (Aktif)', dotClass: 'dot-green' },
-  { value: 'Penuh', label: '🟠 Penuh (Kapasitas Maks)', dotClass: 'dot-orange' },
-  { value: 'Rusak', label: '🔴 Perlu Perbaikan', dotClass: 'dot-red' },
-];
-
 export const MenuDrawer: React.FC<MenuDrawerProps> = ({
   isOpen,
   onClose,
   filters,
   onFilterChange,
-  stats,
+
   showFilterBar,
   onToggleFilterBar,
   onOpenMapExport,
@@ -124,42 +117,6 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
                   Reset Filter
                 </button>
               )}
-            </div>
-
-            {/* Status Kondisi */}
-            <div className="drawer-field">
-              <label className="drawer-field-label">Status Kondisi:</label>
-              <div className="drawer-condition-pills">
-                {CONDITION_OPTIONS.map((c) => {
-                  const count =
-                    c.value === 'Semua'
-                      ? stats.total
-                      : c.value === 'Baik'
-                      ? stats.baik
-                      : c.value === 'Penuh'
-                      ? stats.penuh
-                      : stats.rusak;
-
-                  const isSelected = filters.condition === c.value;
-
-                  return (
-                    <button
-                      key={c.value}
-                      type="button"
-                      className={`condition-pill-btn ${isSelected ? 'selected' : ''}`}
-                      onClick={() =>
-                        onFilterChange({
-                          ...filters,
-                          condition: c.value,
-                        })
-                      }
-                    >
-                      <span>{c.label}</span>
-                      <span className="pill-count-badge">({count})</span>
-                    </button>
-                  );
-                })}
-              </div>
             </div>
 
             {/* Tempat Pengelolaan */}

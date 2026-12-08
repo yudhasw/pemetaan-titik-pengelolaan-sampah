@@ -1,9 +1,10 @@
 import L from 'leaflet';
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   MapContainer,
   Marker,
   Popup,
+  Polygon,
   TileLayer,
   useMap,
   useMapEvents,
@@ -13,11 +14,19 @@ import { TrashLocation } from '../types/location';
 import { createTrashPinIcon, LocationMarker } from './LocationMarker';
 import { MapLegend } from './MapLegend';
 import { TamansariBoundary } from './TamansariBoundary';
+import { FlowPaths } from './FlowPaths';
+import { FlowTools } from './FlowTools';
+import { MapAnnotation } from '../services/flows';
 
 // Leaflet CSS needs to be loaded
 import 'leaflet/dist/leaflet.css';
 
 interface MapViewProps {
+  flowMapping?: boolean;
+  annotations: MapAnnotation[];
+  onAnnotationsChange: (items: MapAnnotation[]) => void;
+  annotationError?: string;
+  onRetryAnnotations: () => void;
   locations: TrashLocation[];
   loading: boolean;
   isAddingMode: boolean;
@@ -98,6 +107,11 @@ function createSearchPinIcon(): L.DivIcon {
 }
 
 export const MapView: React.FC<MapViewProps> = ({
+  flowMapping = false,
+  annotations,
+  onAnnotationsChange,
+  annotationError,
+  onRetryAnnotations,
   locations,
   loading,
   isAddingMode,
@@ -113,7 +127,9 @@ export const MapView: React.FC<MapViewProps> = ({
   onUseCurrentLocation,
   isLocating,
 }) => {
-  const tempMarkerIcon = useMemo(() => createTrashPinIcon('temporary'), []);
+  const [drawingFlow, setDrawingFlow] = useState(false);
+  const rwBoundary = flowMapping ? annotations.find(item => item.kind === 'rw13-boundary') : undefined;
+  const tempMarkerIcon = useMemo(() => createTrashPinIcon('#2563eb', true), []);
   const searchPinIcon = useMemo(() => createSearchPinIcon(), []);
   const tempMarkerRef = useRef<L.Marker | null>(null);
 
@@ -140,7 +156,7 @@ export const MapView: React.FC<MapViewProps> = ({
         />
 
         <MapEventsHandler
-          isAddingMode={isAddingMode}
+          isAddingMode={isAddingMode && !drawingFlow}
           onMapClick={onMapClick}
         />
 
@@ -195,7 +211,9 @@ export const MapView: React.FC<MapViewProps> = ({
         )}
 
         {/* Saved permanent location markers */}
-        <TamansariBoundary />
+        <TamansariBoundary focusGeometry={rwBoundary?.geometry} />
+        {flowMapping && <FlowPaths annotations={annotations} />}
+        {rwBoundary && <Polygon positions={rwBoundary.geometry} pathOptions={{ color: rwBoundary.color, weight: 2, dashArray: '6 5', fillOpacity: .03 }} interactive={false} />}
         {locations.map((loc) => (
           <LocationMarker
             key={loc.id}
@@ -217,6 +235,7 @@ export const MapView: React.FC<MapViewProps> = ({
             }}
           />
         )}
+        {flowMapping && !isAddingMode && <FlowTools locations={locations} annotations={annotations} onChange={onAnnotationsChange} onDrawingChange={setDrawingFlow} error={annotationError} onRetry={onRetryAnnotations} />}
       </MapContainer>
 
       {/* Adding mode banner: compact, modern pill-style on mobile & desktop */}
@@ -264,7 +283,7 @@ export const MapView: React.FC<MapViewProps> = ({
       </div>
 
       {/* Map Legend */}
-      <MapLegend />
+      <MapLegend locations={locations} />
 
       {/* Loading state indicator */}
       {loading && (

@@ -1,4 +1,5 @@
 import React from 'react';
+import { markerStyle } from '../services/markerStyle';
 import { TrashLocation } from '../types/location';
 
 interface LocationListProps {
@@ -36,18 +37,6 @@ export const LocationList: React.FC<LocationListProps> = ({
     }
   };
 
-  const conditionBadges = {
-    Baik: 'badge-success',
-    Penuh: 'badge-warning',
-    Rusak: 'badge-danger',
-  };
-
-  const conditionLabels = {
-    Baik: '🟢 Baik (Aktif)',
-    Penuh: '🟠 Penuh (Kapasitas Maks)',
-    Rusak: '🔴 Perlu Perbaikan',
-  };
-
   // Export to CSV function
   const handleExportCSV = () => {
     if (locations.length === 0) return;
@@ -56,7 +45,8 @@ export const LocationList: React.FC<LocationListProps> = ({
       'ID',
       'Nama Inisiatif',
       'Tempat Pengelolaan',
-      'Kondisi',
+      'Warna Titik',
+      'Keterangan Warna',
       'Alamat Lengkap',
       'Link Google Maps',
       'Latitude',
@@ -68,7 +58,8 @@ export const LocationList: React.FC<LocationListProps> = ({
       `"${loc.id}"`,
       `"${(loc.label || 'Tanpa Nama').replace(/"/g, '""')}"`,
       `"${(loc.waste_type || '').replace(/"/g, '""')}"`,
-      `"${loc.condition}"`,
+      `"${markerStyle(loc).color}"`,
+      `"${markerStyle(loc).label.replace(/"/g, '""')}"`,
       `"${(loc.address || '').replace(/"/g, '""')}"`,
       `"${loc.gmaps_url || `https://www.google.com/maps?q=${loc.latitude},${loc.longitude}`}"`,
       loc.latitude,
@@ -177,9 +168,7 @@ export const LocationList: React.FC<LocationListProps> = ({
                 <h3 className="card-title" title={loc.label || 'Tanpa Nama'}>
                   {loc.label || 'Inisiatif Pengelolaan Sampah'}
                 </h3>
-                <span className={`badge ${conditionBadges[loc.condition] || 'badge-default'}`}>
-                  {conditionLabels[loc.condition] || loc.condition}
-                </span>
+                <span className="marker-label-badge"><i style={{ background: markerStyle(loc).color }} />{markerStyle(loc).label}</span>
               </div>
 
               <div className="card-body">
