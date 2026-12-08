@@ -1,3 +1,4 @@
+import { resolveLocationMapping } from './locationMapping.js';
 import crypto from 'crypto';
 import { google, sheets_v4 } from 'googleapis';
 import { CreateLocationDto, TrashLocation, UpdateLocationDto } from './types.js';
@@ -17,6 +18,7 @@ export const SHEET_COLUMNS = [
   'gmaps_url',
   'marker_color',
   'marker_label',
+  'mapping_type',
 ] as const;
 
 export interface GoogleSheetsConfig {
@@ -135,14 +137,14 @@ export async function ensureSheetAndHeaders(
 
     const headerRes = await sheets.spreadsheets.values.get({
       spreadsheetId,
-      range: `'${sheetName}'!A1:N1`,
+      range: `'${sheetName}'!A1:O1`,
     });
 
     const headers = headerRes.data?.values?.[0];
-    if (!headers || headers.length < 14 || !headers[0]) {
+    if (!headers || headers.length < 15 || !headers[0]) {
       await sheets.spreadsheets.values.update({
         spreadsheetId,
-        range: `'${sheetName}'!A1:N1`,
+        range: `'${sheetName}'!A1:O1`,
         valueInputOption: 'RAW',
         requestBody: {
           values: [Array.from(SHEET_COLUMNS)],
@@ -186,6 +188,7 @@ export function rowToTrashLocation(row: any[]): TrashLocation | null {
     gmaps_url: gmapsUrl,
     marker_color: row[12] && /^#[0-9a-f]{6}$/i.test(String(row[12])) ? String(row[12]) : undefined,
     marker_label: row[13] ? String(row[13]) : undefined,
+    mapping_type: resolveLocationMapping({ waste_type: String(row[3] || 'Budidaya Maggot'), mapping_type: row[14] === 'flow' || row[14] === 'spatial' ? row[14] : undefined }),
   };
 }
 
@@ -200,7 +203,7 @@ export async function getAllLocations(
   try {
     const response = await sheets.spreadsheets.values.get({
       spreadsheetId: config.spreadsheetId,
-      range: `'${config.sheetName}'!A2:N`,
+      range: `'${config.sheetName}'!A2:O`,
     });
     rows = response.data.values || [];
   } catch (err: any) {
@@ -209,7 +212,7 @@ export async function getAllLocations(
       try {
         const retryRes = await sheets.spreadsheets.values.get({
           spreadsheetId: config.spreadsheetId,
-          range: `'${config.sheetName}'!A2:N`,
+          range: `'${config.sheetName}'!A2:O`,
         });
         rows = retryRes.data.values || [];
       } catch {
@@ -265,12 +268,13 @@ export async function createLocation(
     gmapsUrl,
     dto.marker_color || '',
     dto.marker_label || '',
+    resolveLocationMapping(dto),
   ];
 
   try {
     await sheets.spreadsheets.values.append({
       spreadsheetId: config.spreadsheetId,
-      range: `'${config.sheetName}'!A:N`,
+      range: `'${config.sheetName}'!A:O`,
       valueInputOption: 'RAW',
       insertDataOption: 'INSERT_ROWS',
       requestBody: {
@@ -282,7 +286,7 @@ export async function createLocation(
       await ensureSheetAndHeaders(sheets, config.spreadsheetId, config.sheetName);
       await sheets.spreadsheets.values.append({
         spreadsheetId: config.spreadsheetId,
-        range: `'${config.sheetName}'!A:N`,
+        range: `'${config.sheetName}'!A:O`,
         valueInputOption: 'RAW',
         insertDataOption: 'INSERT_ROWS',
         requestBody: {
@@ -306,6 +310,7 @@ export async function createLocation(
     gmaps_url: gmapsUrl,
     marker_color: dto.marker_color,
     marker_label: dto.marker_label,
+    mapping_type: resolveLocationMapping(dto),
     created_at: now,
     updated_at: now,
   };
@@ -321,7 +326,7 @@ export async function updateLocation(
 
   const response = await sheets.spreadsheets.values.get({
     spreadsheetId: config.spreadsheetId,
-    range: `'${config.sheetName}'!A2:N`,
+    range: `'${config.sheetName}'!A2:O`,
   });
 
   const rows = response.data.values || [];
@@ -377,11 +382,12 @@ export async function updateLocation(
     updatedGmapsUrl,
     dto.marker_color ?? existingLoc.marker_color ?? '',
     dto.marker_label ?? existingLoc.marker_label ?? '',
+    dto.mapping_type ?? resolveLocationMapping(existingLoc),
   ];
 
   await sheets.spreadsheets.values.update({
     spreadsheetId: config.spreadsheetId,
-    range: `'${config.sheetName}'!B${targetRowIndex}:N${targetRowIndex}`,
+    range: `'${config.sheetName}'!B${targetRowIndex}:O${targetRowIndex}`,
     valueInputOption: 'RAW',
     requestBody: {
       values: [updatedValues],
@@ -400,6 +406,7 @@ export async function updateLocation(
     gmaps_url: updatedGmapsUrl,
     marker_color: dto.marker_color ?? existingLoc.marker_color,
     marker_label: dto.marker_label ?? existingLoc.marker_label,
+    mapping_type: dto.mapping_type ?? resolveLocationMapping(existingLoc),
     created_at: existingLoc.created_at,
     updated_at: now,
   };
@@ -419,7 +426,7 @@ export async function softDeleteLocation(
 
   const response = await sheets.spreadsheets.values.get({
     spreadsheetId: config.spreadsheetId,
-    range: `'${config.sheetName}'!A2:N`,
+    range: `'${config.sheetName}'!A2:O`,
   });
 
   const rows = response.data.values || [];

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { reverseGeocode } from '../services/geocoding';
 import { MAPPING_TYPES } from '../types/mapping';
+import type { LocationMapping } from '../../api/_lib/locationMapping';
 import {
   CreateLocationDto,
 
@@ -19,6 +20,7 @@ interface LocationFormProps {
   onUseCurrentLocation?: () => void;
   isLocating?: boolean;
   defaultType?: string;
+  mappingType: LocationMapping;
 }
 
 const PRESET_OPTIONS: WasteType[] = [
@@ -41,6 +43,7 @@ export const LocationForm: React.FC<LocationFormProps> = ({
   onUseCurrentLocation,
   isLocating = false,
   defaultType,
+  mappingType,
 }) => {
   const isEditing = Boolean(initialData);
 
@@ -57,6 +60,7 @@ export const LocationForm: React.FC<LocationFormProps> = ({
 
   const [markerColor, setMarkerColor] = useState(initialData?.marker_color || '#16a34a');
   const [markerLabel, setMarkerLabel] = useState(initialData?.marker_label || '');
+  const [targetMapping, setTargetMapping] = useState<LocationMapping>(initialData?.mapping_type || mappingType);
   const [label, setLabel] = useState(initialData?.label || '');
   const [description, setDescription] = useState(
     initialData?.description || ''
@@ -100,6 +104,7 @@ export const LocationForm: React.FC<LocationFormProps> = ({
 
       setMarkerColor(initialData.marker_color || '#16a34a');
       setMarkerLabel(initialData.marker_label || '');
+      setTargetMapping(initialData.mapping_type || mappingType);
       setLabel(initialData.label || '');
       setDescription(initialData.description || '');
       setAddress(initialData.address || '');
@@ -143,6 +148,7 @@ export const LocationForm: React.FC<LocationFormProps> = ({
           latitude: lat,
           longitude: lng,
           waste_type: finalWasteType,
+          mapping_type: targetMapping,
           condition: initialData?.condition || 'Baik',
           marker_color: markerColor,
           marker_label: markerLabel.trim() || finalWasteType,
@@ -156,6 +162,7 @@ export const LocationForm: React.FC<LocationFormProps> = ({
           latitude: lat,
           longitude: lng,
           waste_type: finalWasteType,
+          mapping_type: targetMapping,
           condition: initialData?.condition || 'Baik',
           marker_color: markerColor,
           marker_label: markerLabel.trim() || finalWasteType,
@@ -240,6 +247,15 @@ export const LocationForm: React.FC<LocationFormProps> = ({
                 <span className="coord-val font-mono">{lng.toFixed(6)}</span>
               </div>
             </div>
+          </div>
+
+          <div className="form-group">
+            <label className="form-label" htmlFor="location-mapping">Peta tujuan</label>
+            <select id="location-mapping" className="form-control" value={targetMapping} disabled={saving} onChange={event => setTargetMapping(event.target.value as LocationMapping)}>
+              <option value="spatial">Sosial & Spasial</option>
+              <option value="flow">Aliran Sampah</option>
+            </select>
+            <span className="form-help">Kategori titik tidak mengubah peta tujuan.</span>
           </div>
 
           {/* Tempat Pengelolaan Sampah (Pilihan / Isi Sendiri) */}

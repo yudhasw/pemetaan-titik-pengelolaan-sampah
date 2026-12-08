@@ -426,6 +426,7 @@ export const App: React.FC = () => {
           onUseCurrentLocation={handleUseCurrentLocation}
           isLocating={isLocating}
           defaultType={activeMapping === 'flow' ? FLOW_TYPES[0] : SPATIAL_TYPES[0]}
+          mappingType={activeMapping === 'flow' ? 'flow' : 'spatial'}
         />
       )}
 

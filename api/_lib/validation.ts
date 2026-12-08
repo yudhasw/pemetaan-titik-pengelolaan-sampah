@@ -1,4 +1,5 @@
 import { CreateLocationDto, UpdateLocationDto, WasteType, TrashCondition } from './types.js';
+import { resolveLocationMapping } from './locationMapping.js';
 
 export const ALLOWED_WASTE_TYPES: WasteType[] = [
   'Budidaya Maggot',
@@ -104,6 +105,9 @@ export function validateCreateLocation(payload: unknown): ValidationResult<Creat
   const gmaps_url = sanitizeText(p.gmaps_url, 500);
   const marker_label = sanitizeText(p.marker_label, 100);
   const marker_color = typeof p.marker_color === 'string' ? p.marker_color : undefined;
+  if (p.mapping_type !== undefined && p.mapping_type !== 'flow' && p.mapping_type !== 'spatial') {
+    errors.mapping_type = 'Peta tujuan harus sosial/spasial atau aliran sampah.';
+  }
   if (p.marker_color !== undefined && (!marker_color || !/^#[0-9a-f]{6}$/i.test(marker_color))) {
     errors.marker_color = 'Warna harus berupa kode hex, misalnya #16a34a.';
   }
@@ -126,6 +130,7 @@ export function validateCreateLocation(payload: unknown): ValidationResult<Creat
       gmaps_url,
       marker_color,
       marker_label,
+      mapping_type: resolveLocationMapping({ waste_type: wasteResult.value!, mapping_type: p.mapping_type === 'flow' || p.mapping_type === 'spatial' ? p.mapping_type : undefined }),
     },
   };
 }
@@ -205,6 +210,10 @@ export function validateUpdateLocation(payload: unknown): ValidationResult<Updat
     } else updateData.marker_color = p.marker_color;
   }
   if ('marker_label' in p) updateData.marker_label = sanitizeText(p.marker_label, 100) || '';
+  if ('mapping_type' in p) {
+    if (p.mapping_type !== 'flow' && p.mapping_type !== 'spatial') errors.mapping_type = 'Peta tujuan tidak valid.';
+    else updateData.mapping_type = p.mapping_type;
+  }
 
   if (Object.keys(errors).length > 0) {
     return { valid: false, errors };

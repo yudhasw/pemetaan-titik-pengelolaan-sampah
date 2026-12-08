@@ -1,3 +1,4 @@
+import type { LocationMapping } from '../../api/_lib/locationMapping';
 export type WasteType =
   | 'Budidaya Maggot'
   | 'Pengomposan'
@@ -24,6 +25,7 @@ export interface TrashLocation {
   gmaps_url?: string;
   marker_color?: string;
   marker_label?: string;
+  mapping_type?: LocationMapping;
   created_at: string;
   updated_at: string;
 }
@@ -39,6 +41,7 @@ export interface CreateLocationDto {
   gmaps_url?: string;
   marker_color?: string;
   marker_label?: string;
+  mapping_type?: LocationMapping;
 }
 
 export interface UpdateLocationDto {
@@ -53,6 +56,7 @@ export interface UpdateLocationDto {
   gmaps_url?: string;
   marker_color?: string;
   marker_label?: string;
+  mapping_type?: LocationMapping;
 }
 
 export interface FilterState {

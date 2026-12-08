@@ -25,4 +25,14 @@ describe('Mapping inventories', () => {
     expect(belongsToMapping(location('Bank Sampah'), 'institutions')).toBe(false);
     expect(belongsToMapping(location('Bank Sampah'), 'seasonal')).toBe(false);
   });
+  it('keeps every category and custom category on the map where it was created', () => {
+    for (const category of [...FLOW_TYPES, ...SPATIAL_TYPES, 'Bank Sampah', 'Jenis kustom']) {
+      const flowPoint: TrashLocation = { ...location(category), mapping_type: 'flow' };
+      expect(belongsToMapping(flowPoint, 'flow')).toBe(true);
+      expect(belongsToMapping(flowPoint, 'spatial')).toBe(false);
+      const spatialPoint: TrashLocation = { ...flowPoint, mapping_type: 'spatial' };
+      expect(belongsToMapping(spatialPoint, 'spatial')).toBe(true);
+      expect(belongsToMapping(spatialPoint, 'flow')).toBe(false);
+    }
+  });
 });

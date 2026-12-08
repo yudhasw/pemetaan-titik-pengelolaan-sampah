@@ -1,4 +1,5 @@
 import { TrashLocation } from './location';
+import { FLOW_POINT_TYPES, resolveLocationMapping } from '../../api/_lib/locationMapping';
 
 export type MappingView = 'spatial' | 'flow' | 'institutions' | 'seasonal';
 export const MAPPING_VIEWS: { id: MappingView; label: string; shortLabel: string; description: string }[] = [
@@ -8,11 +9,10 @@ export const MAPPING_VIEWS: { id: MappingView; label: string; shortLabel: string
   { id: 'seasonal', label: 'Kalender Musim', shortLabel: 'Musim', description: 'Perubahan timbulan sampah, cuaca, dan ketersediaan air sepanjang tahun.' },
 ];
 export const SPATIAL_TYPES = ['Rumah Penghasil Sampah', 'Lokasi Instalasi', 'Kebutuhan Energi', 'Sumber Air', 'Area Pemanfaatan Ampas Biogas'];
-export const FLOW_TYPES = ['Titik Pemilahan', 'Titik Pengumpulan', 'Titik Pembuangan Liar'];
+export const FLOW_TYPES = FLOW_POINT_TYPES;
 export const MAPPING_TYPES = [...SPATIAL_TYPES, ...FLOW_TYPES];
 
-// Existing waste-management initiatives belong to the spatial inventory.
+// A point's map is independent of its category. Legacy records use category fallback.
 export function belongsToMapping(location: TrashLocation, mapping: MappingView) {
-  const isFlow = FLOW_TYPES.includes(location.waste_type);
-  return mapping === 'flow' ? isFlow : mapping === 'spatial' ? !isFlow : false;
+  return (mapping === 'flow' || mapping === 'spatial') && resolveLocationMapping(location) === mapping;
 }
