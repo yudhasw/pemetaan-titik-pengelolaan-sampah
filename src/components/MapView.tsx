@@ -12,6 +12,7 @@ import { GeocodingResult } from '../services/geocoding';
 import { TrashLocation } from '../types/location';
 import { createTrashPinIcon, LocationMarker } from './LocationMarker';
 import { MapLegend } from './MapLegend';
+import { TamansariBoundary } from './TamansariBoundary';
 
 // Leaflet CSS needs to be loaded
 import 'leaflet/dist/leaflet.css';
@@ -194,6 +195,7 @@ export const MapView: React.FC<MapViewProps> = ({
         )}
 
         {/* Saved permanent location markers */}
+        <TamansariBoundary />
         {locations.map((loc) => (
           <LocationMarker
             key={loc.id}

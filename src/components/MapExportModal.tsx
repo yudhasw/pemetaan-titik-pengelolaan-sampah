@@ -2,6 +2,7 @@ import * as htmlToImage from 'html-to-image';
 import React, { useEffect, useRef, useState } from 'react';
 import { CircleMarker, MapContainer, TileLayer } from 'react-leaflet';
 import { TrashLocation } from '../types/location';
+import { TamansariBoundary } from './TamansariBoundary';
 
 interface MapExportModalProps {
   isOpen: boolean;
@@ -183,6 +184,7 @@ export const MapExportModal: React.FC<MapExportModalProps> = ({
                     />
 
                     {/* Render titik-titik inisiatif persampahan */}
+                    <TamansariBoundary />
                     {locations.map((loc) => {
                       const color =
                         loc.condition === 'Baik'

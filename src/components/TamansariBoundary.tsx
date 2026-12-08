@@ -1,0 +1,35 @@
+import { latLngBounds, LatLngTuple } from 'leaflet';
+import { useEffect } from 'react';
+import { Pane, Polygon, useMap } from 'react-leaflet';
+import boundary from '../data/tamansari-boundary.json';
+
+// GeoJSON stores longitude first; Leaflet expects latitude first.
+const rings: LatLngTuple[][] = boundary.geometry.coordinates.map((ring) =>
+  ring.map(([lng, lat]) => [lat, lng] as LatLngTuple)
+);
+export const TAMANSARI_BOUNDS = latLngBounds(rings[0]);
+const world: LatLngTuple[] = [[-85, -180], [-85, 180], [85, 180], [85, -180]];
+
+/** Shared by the interactive map and its printable export. */
+export function TamansariBoundary() {
+  const map = useMap();
+
+  useEffect(() => {
+    map.fitBounds(TAMANSARI_BOUNDS, { padding: [24, 24], animate: false });
+  }, [map]);
+
+  return (
+    <Pane name="tamansari-boundary" style={{ zIndex: 650, pointerEvents: 'none' }}>
+      <Polygon
+        positions={[world, ...rings]}
+        interactive={false}
+        pathOptions={{ stroke: false, fillColor: '#ffffff', fillOpacity: 1, fillRule: 'evenodd' }}
+      />
+      <Polygon
+        positions={rings}
+        interactive={false}
+        pathOptions={{ color: '#334155', weight: 2, fill: false }}
+      />
+    </Pane>
+  );
+}
