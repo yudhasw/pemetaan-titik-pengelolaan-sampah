@@ -382,8 +382,9 @@
   flex: 1;
 }
 
-.location-popup-compact .popup-header { padding-bottom: 8px; }
-.location-popup-compact .popup-body { gap: 8px; }
-.location-popup-compact .popup-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding-top: 10px; }
-.location-popup-compact .btn-popup-details { grid-column: 1 / -1; }
-.location-popup-compact .popup-actions .btn { width: 100%; min-height: 36px; }
+.location-popup-compact .popup-header { padding-bottom: 6px; }
+.location-popup-compact .popup-body { gap: 6px; }
+.location-popup-compact .popup-address-row { align-items: flex-start; gap: 12px; }
+.location-popup-compact .popup-address-text { flex: 1; min-width: 0; margin-left: auto; text-align: right; overflow-wrap: anywhere; }
+.location-popup-compact .popup-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 5px; padding-top: 8px; }
+.location-popup-compact .popup-actions .btn { width: auto; min-height: 30px; padding: 4px 9px; font-size: 11px; line-height: 1.2; }

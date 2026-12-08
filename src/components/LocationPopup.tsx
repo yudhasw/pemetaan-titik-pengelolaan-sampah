@@ -24,7 +24,7 @@ export const LocationPopup: React.FC<LocationPopupProps> = ({ location, onViewDe
       </div>
     </div>
     <div className="popup-actions">
-      <button type="button" className="btn btn-sm btn-primary btn-popup-details" onClick={onViewDetails}>Lihat detail di daftar →</button>
+      <button type="button" className="btn btn-sm btn-primary btn-popup-details" title="Lihat detail di daftar" aria-label="Lihat detail di daftar" onClick={onViewDetails}>Detail →</button>
       <button type="button" className="btn btn-sm btn-outline" onClick={onEdit}>Edit</button>
       <button type="button" className="btn btn-sm btn-danger" onClick={onDelete}>Hapus</button>
     </div>
