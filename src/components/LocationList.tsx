@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { markerStyle } from '../services/markerStyle';
 import { TrashLocation } from '../types/location';
 
 interface LocationListProps {
+  selectedLocationId?: string | null;
   locations: TrashLocation[];
   totalAll: number;
   loading: boolean;
@@ -15,6 +16,7 @@ interface LocationListProps {
 }
 
 export const LocationList: React.FC<LocationListProps> = ({
+  selectedLocationId,
   locations,
   totalAll,
   loading,
@@ -25,6 +27,13 @@ export const LocationList: React.FC<LocationListProps> = ({
   onResetFilters,
   isFiltered,
 }) => {
+  const selectedCard = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!loading && selectedCard.current) {
+      selectedCard.current.scrollIntoView({ block: 'center' });
+      selectedCard.current.focus({ preventScroll: true });
+    }
+  }, [selectedLocationId, loading]);
   const formatDate = (isoString?: string) => {
     if (!isoString) return '-';
     try {
@@ -162,7 +171,7 @@ export const LocationList: React.FC<LocationListProps> = ({
       {!loading && locations.length > 0 && (
         <div className="location-cards-grid">
           {locations.map((loc, idx) => (
-            <div key={loc.id} className="location-card">
+            <div key={loc.id} ref={loc.id === selectedLocationId ? selectedCard : undefined} tabIndex={-1} className={`location-card ${loc.id === selectedLocationId ? 'location-card-selected' : ''}`}>
               <div className="card-top">
                 <div className="card-index-badge">#{idx + 1}</div>
                 <h3 className="card-title" title={loc.label || 'Tanpa Nama'}>

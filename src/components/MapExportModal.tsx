@@ -1,6 +1,6 @@
 import * as htmlToImage from 'html-to-image';
 import React, { useEffect, useRef, useState } from 'react';
-import { CircleMarker, MapContainer, TileLayer } from 'react-leaflet';
+import { CircleMarker, MapContainer, TileLayer, Tooltip } from 'react-leaflet';
 import { markerLegend, markerStyle } from '../services/markerStyle';
 import { TrashLocation } from '../types/location';
 import { TamansariBoundary } from './TamansariBoundary';
@@ -9,6 +9,7 @@ import { MapAnnotation } from '../services/flows';
 import { Polygon } from 'react-leaflet';
 
 interface MapExportModalProps {
+  flowMapping?: boolean;
   annotations?: MapAnnotation[];
   isOpen: boolean;
   onClose: () => void;
@@ -26,6 +27,7 @@ const TAMANSARI_CENTER: [number, number] = [-6.8998, 107.6086];
 const TAMANSARI_ZOOM = 15;
 
 export const MapExportModal: React.FC<MapExportModalProps> = ({
+  flowMapping = false,
   annotations = [],
   isOpen,
   onClose,
@@ -206,7 +208,13 @@ export const MapExportModal: React.FC<MapExportModalProps> = ({
                             color: '#ffffff',
                             weight: 2,
                           }}
-                        />
+                        >
+                          {flowMapping && loc.label?.trim() && (
+                            <Tooltip permanent direction="right" offset={[10, 0]} className="initiative-point-label" opacity={1}>
+                              {loc.label}
+                            </Tooltip>
+                          )}
+                        </CircleMarker>
                       );
                     })}
                   </MapContainer>

@@ -1,6 +1,6 @@
 import L from 'leaflet';
 import React from 'react';
-import { Marker, Popup } from 'react-leaflet';
+import { Marker, Popup, Tooltip } from 'react-leaflet';
 import { TrashLocation } from '../types/location';
 import { LocationPopup } from './LocationPopup';
 import { markerStyle, safeColor } from '../services/markerStyle';
@@ -14,15 +14,15 @@ export function createTrashPinIcon(color = '#16a34a', temporary = false): L.DivI
   });
 }
 interface LocationMarkerProps {
+  showLabel?: boolean;
   location: TrashLocation;
-  onEdit: (location: TrashLocation) => void;
-  onDelete: (location: TrashLocation) => void;
+  onViewDetails: (location: TrashLocation) => void;
 }
 
 export const LocationMarker: React.FC<LocationMarkerProps> = ({
+  showLabel = false,
   location,
-  onEdit,
-  onDelete,
+  onViewDetails,
 }) => {
   const icon = React.useMemo(() => {
     return createTrashPinIcon(markerStyle(location).color);
@@ -30,11 +30,15 @@ export const LocationMarker: React.FC<LocationMarkerProps> = ({
 
   return (
     <Marker position={[location.latitude, location.longitude]} icon={icon}>
+      {showLabel && location.label?.trim() && (
+        <Tooltip permanent direction="right" offset={[14, -22]} className="initiative-point-label" opacity={1}>
+          {location.label}
+        </Tooltip>
+      )}
       <Popup className="trash-popup-container" maxWidth={320}>
         <LocationPopup
           location={location}
-          onEdit={() => onEdit(location)}
-          onDelete={() => onDelete(location)}
+          onViewDetails={() => onViewDetails(location)}
         />
       </Popup>
     </Marker>

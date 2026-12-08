@@ -7,6 +7,15 @@ import { markerLegend, markerStyle } from '../src/services/markerStyle';
 const row = ['id-1', '-6.9', '107.608', 'Bank Sampah', 'Rusak', 'Bank A', '', '2026-12-08', '2026-12-08', '', '', '', '#22c55e', 'Tempat sampah'];
 const base = { latitude: -6.9, longitude: 107.608, waste_type: 'Bank Sampah', condition: 'Baik' };
 describe('Custom map symbols', () => {
+  it('groups legend descriptions independently of initiative names', () => {
+    const location = rowToTrashLocation(row)!;
+    const entries = markerLegend([
+      { ...location, label: 'Bank Sampah RT 01' },
+      { ...location, id: 'id-2', label: 'Bank Sampah RT 02' },
+    ]);
+    expect(entries).toEqual([{ color: '#22c55e', label: 'Tempat sampah', count: 2 }]);
+    expect(markerLegend([{ ...location, label: 'Nama inisiatif', marker_label: undefined }])[0].label).toBe('Bank Sampah');
+  });
   it('preserves colors and legend labels and rejects injected color strings', () => {
     const result = validateCreateLocation({ ...base, marker_color: '#22c55e', marker_label: ' Tempat sampah ' });
     expect(result.data?.marker_color).toBe('#22c55e');

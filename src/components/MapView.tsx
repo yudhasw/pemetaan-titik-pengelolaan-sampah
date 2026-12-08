@@ -37,8 +37,7 @@ interface MapViewProps {
   onAddAtPlace?: (lat: number, lng: number, address: string) => void;
   onMapClick: (lat: number, lng: number) => void;
   onTempMarkerDragEnd: (lat: number, lng: number) => void;
-  onEditLocation: (location: TrashLocation) => void;
-  onDeleteLocation: (location: TrashLocation) => void;
+  onViewLocationDetails: (location: TrashLocation) => void;
   onUseCurrentLocation: () => void;
   isLocating: boolean;
 }
@@ -122,8 +121,7 @@ export const MapView: React.FC<MapViewProps> = ({
   onAddAtPlace,
   onMapClick,
   onTempMarkerDragEnd,
-  onEditLocation,
-  onDeleteLocation,
+  onViewLocationDetails,
   onUseCurrentLocation,
   isLocating,
 }) => {
@@ -217,9 +215,9 @@ export const MapView: React.FC<MapViewProps> = ({
         {locations.map((loc) => (
           <LocationMarker
             key={loc.id}
+            showLabel={flowMapping}
             location={loc}
-            onEdit={onEditLocation}
-            onDelete={onDeleteLocation}
+            onViewDetails={onViewLocationDetails}
           />
         ))}
 

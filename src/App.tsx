@@ -45,6 +45,7 @@ export const App: React.FC = () => {
 
   // Active view: 'map' | 'list'
   const [activeView, setActiveView] = useState<'map' | 'list'>('map');
+  const [selectedLocationId, setSelectedLocationId] = useState<string | null>(null);
   const [activeMapping, setActiveMapping] = useState<MappingView>('spatial');
   const isMapMapping = activeMapping === 'spatial' || activeMapping === 'flow';
   const mapping = MAPPING_VIEWS.find(view => view.id === activeMapping)!;
@@ -186,6 +187,12 @@ export const App: React.FC = () => {
   const handleViewOnMap = (loc: TrashLocation) => {
     setFocusPosition([loc.latitude, loc.longitude]);
     setActiveView('map');
+  };
+
+  const handleViewLocationDetails = (loc: TrashLocation) => {
+    setSelectedLocationId(loc.id);
+    handleCancelForm();
+    setActiveView('list');
   };
 
   // Reset filters handler
@@ -337,6 +344,7 @@ export const App: React.FC = () => {
         activeMapping={activeMapping}
         onMappingChange={(view) => {
           setActiveMapping(view);
+          setSelectedLocationId(null);
           setActiveView('map');
           handleCancelForm();
           setFocusPosition(null);
@@ -392,13 +400,13 @@ export const App: React.FC = () => {
           onAddAtPlace={handleAddAtPlace}
           onMapClick={handleMapClick}
           onTempMarkerDragEnd={handleTempMarkerDragEnd}
-          onEditLocation={handleStartEdit}
-          onDeleteLocation={handleDeleteLocation}
+          onViewLocationDetails={handleViewLocationDetails}
           onUseCurrentLocation={handleUseCurrentLocation}
           isLocating={isLocating}
         />
       ) : (
         <LocationList
+          selectedLocationId={selectedLocationId}
           locations={locations}
           totalAll={allLocations.length}
           loading={locationsLoading}
@@ -447,6 +455,7 @@ export const App: React.FC = () => {
 
       {/* Cartographic GIS Map Export Modal */}
       <MapExportModal
+        flowMapping={activeMapping === 'flow'}
         isOpen={isMapExportModalOpen}
         onClose={() => setIsMapExportModalOpen(false)}
         locations={allLocations}
