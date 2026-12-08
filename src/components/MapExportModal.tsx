@@ -1,7 +1,7 @@
 import * as htmlToImage from 'html-to-image';
 import React, { useEffect, useRef, useState } from 'react';
-import { CircleMarker, MapContainer, TileLayer, Tooltip } from 'react-leaflet';
-import { markerLegend, markerStyle } from '../services/markerStyle';
+import { CircleMarker, MapContainer, TileLayer, Tooltip, ScaleControl } from 'react-leaflet';
+import { markerLegend, markerStyle, markerTextColor, createPointNumbers, numberedPointLegend } from '../services/markerStyle';
 import { TrashLocation } from '../types/location';
 import { TamansariBoundary } from './TamansariBoundary';
 import { FlowPaths } from './FlowPaths';
@@ -52,6 +52,12 @@ export const MapExportModal: React.FC<MapExportModalProps> = ({
 
   if (!isOpen) return null;
 
+  const mapTitle = flowMapping ? 'Peta Aliran Sampah' : 'Peta Spasial';
+  const pointNumbers = createPointNumbers(locations);
+  const pointEntries = numberedPointLegend(locations, pointNumbers);
+  const typeEntries = markerLegend(locations);
+  const flowSheetHeight = Math.max(660, 350 + pointEntries.reduce((sum, entry) => sum + 8 + Math.ceil(entry.name.length / 30) * 14, 0) + typeEntries.reduce((sum, entry) => sum + 6 + Math.ceil(entry.label.length / 30) * 14, 0));
+
   const todayFormatted = new Date().toLocaleDateString('id-ID', {
     day: 'numeric',
     month: 'long',
@@ -74,7 +80,7 @@ export const MapExportModal: React.FC<MapExportModalProps> = ({
         cacheBust: false,
       });
 
-      const filename = `Peta_Inisiatif_Sampah_Tamansari_${new Date()
+      const filename = `${flowMapping ? 'Peta_Aliran_Sampah' : 'Peta_Spasial'}_Tamansari_${new Date()
         .toISOString()
         .slice(0, 10)}.png`;
 
@@ -104,7 +110,7 @@ export const MapExportModal: React.FC<MapExportModalProps> = ({
         {/* Modal Top Control Bar */}
         <div className="map-export-control-bar">
           <div className="export-bar-info">
-            <h3 className="export-bar-title">Ekspor Foto Peta Kartografis</h3>
+            <h3 className="export-bar-title">Ekspor {mapTitle}</h3>
             <span className="export-bar-sub">
               Format Layout Formal GIS — Kelurahan Tamansari, Kota Bandung
             </span>
@@ -168,7 +174,7 @@ export const MapExportModal: React.FC<MapExportModalProps> = ({
         {/* Scrollable Preview Area */}
         <div className="map-export-scroll-container">
           {/* Cartographic Map Sheet (Persis seperti layout ArcGIS/QGIS di foto pengguna) */}
-          <div className="gis-cartographic-sheet" ref={mapLayoutRef}>
+          <div className="gis-cartographic-sheet" ref={mapLayoutRef} style={flowMapping ? { height: flowSheetHeight } : undefined}>
             {/* Outer Neatline Border */}
             <div className="gis-neatline-outer">
               <div className="gis-neatline-inner">
@@ -179,6 +185,7 @@ export const MapExportModal: React.FC<MapExportModalProps> = ({
                   <MapContainer
                     center={TAMANSARI_CENTER}
                     zoom={TAMANSARI_ZOOM}
+                    zoomSnap={0.25}
                     className="gis-leaflet-canvas"
                     zoomControl={false}
                     attributionControl={false}
@@ -190,9 +197,10 @@ export const MapExportModal: React.FC<MapExportModalProps> = ({
                       url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                       maxZoom={19}
                     />
+                    <ScaleControl position="bottomleft" imperial={false} maxWidth={140} />
 
                     {/* Render titik-titik inisiatif persampahan */}
-                    <TamansariBoundary focusGeometry={annotations.find(item => item.kind === 'rw13-boundary')?.geometry} />
+                    <TamansariBoundary focusGeometry={annotations.find(item => item.kind === 'rw13-boundary')?.geometry} fitPadding={flowMapping ? 24 : 8} />
                     <FlowPaths annotations={annotations} />
                     {annotations.filter(item => item.kind === 'rw13-boundary').map(item => <Polygon key={item.id} positions={item.geometry} pathOptions={{ color: item.color, dashArray: '6 5', fillOpacity: .03 }} interactive={false} />)}
                     {locations.map((loc) => {
@@ -201,7 +209,7 @@ export const MapExportModal: React.FC<MapExportModalProps> = ({
                         <CircleMarker
                           key={loc.id}
                           center={[loc.latitude, loc.longitude]}
-                          radius={6.5}
+                          radius={flowMapping ? 10 : 6.5}
                           pathOptions={{
                             fillColor: color,
                             fillOpacity: 0.95,
@@ -209,9 +217,9 @@ export const MapExportModal: React.FC<MapExportModalProps> = ({
                             weight: 2,
                           }}
                         >
-                          {flowMapping && loc.label?.trim() && (
-                            <Tooltip permanent direction="right" offset={[10, 0]} className="initiative-point-label" opacity={1}>
-                              {loc.label}
+                          {flowMapping && (
+                            <Tooltip permanent direction="center" className="point-number-tooltip" opacity={1}>
+                              <span style={{ color: markerTextColor(color) }}>{pointNumbers.get(loc.id)}</span>
                             </Tooltip>
                           )}
                         </CircleMarker>
@@ -219,9 +227,6 @@ export const MapExportModal: React.FC<MapExportModalProps> = ({
                     })}
                   </MapContainer>
 
-                  {/* Watermark koordinat batas wilayah */}
-                  <div className="gis-coord-overlay coord-top-left">107°36'00"E / 6°53'30"S</div>
-                  <div className="gis-coord-overlay coord-bottom-right">107°37'00"E / 6°54'30"S</div>
                 </div>
 
                 {/* 2. Cartographic Sidebar (Kanan) */}
@@ -229,7 +234,7 @@ export const MapExportModal: React.FC<MapExportModalProps> = ({
                   {/* Title Box */}
                   <div className="gis-title-box">
                     <h1 className="gis-main-title">
-                      PETA INISIATIF PENGELOLAAN SAMPAH
+                      {mapTitle.toUpperCase()}
                     </h1>
                     <div className="gis-subtitle">
                       Kelurahan Tamansari, Bandung
@@ -246,11 +251,14 @@ export const MapExportModal: React.FC<MapExportModalProps> = ({
                     <h2 className="gis-legend-heading">Legenda</h2>
 
                     <div className="gis-legend-section">
-                      <span className="gis-section-label">Titik pemetaan ({stats.total}):</span>
-                      {markerLegend(locations).map(entry => <div className="gis-legend-item" key={`${entry.color}:${entry.label}`}><span className="legend-symbol symbol-dot" style={{ background: entry.color }} /><span className="legend-name">{entry.label} ({entry.count})</span></div>)}
-                      {annotations.map(item => <div className="gis-legend-item" key={item.id}><span style={{ color: item.color }}>→</span><span className="legend-name">{item.name}</span></div>)}
+                      <span className="gis-section-label">Jenis titik pemetaan ({stats.total}):</span>
+                      {typeEntries.map(entry => <div className="gis-legend-item" key={`${entry.color}:${entry.label}`}><span className="legend-symbol symbol-dot" style={{ background: entry.color }} /><span className="legend-name">{entry.label} ({entry.count})</span></div>)}
                     </div>
-                    <div className="gis-legend-section">
+                    {flowMapping && <div className="gis-legend-section gis-numbered-point-legend">
+                      <span className="gis-section-label">Nomor & nama inisiatif:</span>
+                      {pointEntries.map(entry => <div className="gis-legend-item" key={entry.id}><span className="legend-symbol symbol-dot" style={{ background: entry.color }} /><strong className="legend-point-number">{entry.number}</strong><span className="legend-name">{entry.name}</span></div>)}
+                    </div>}
+                    {!flowMapping && <div className="gis-legend-section">
                       <span className="gis-section-label">Batas Wilayah & Transportasi:</span>
                       <div className="gis-legend-item">
                         <span className="legend-symbol symbol-line line-kelurahan"></span>
@@ -268,7 +276,7 @@ export const MapExportModal: React.FC<MapExportModalProps> = ({
                         <span className="legend-symbol symbol-line line-sungai"></span>
                         <span className="legend-name">Sungai Cikapundung</span>
                       </div>
-                    </div>
+                    </div>}
                   </div>
 
                   <div className="gis-divider"></div>
@@ -290,19 +298,8 @@ export const MapExportModal: React.FC<MapExportModalProps> = ({
 
                     {/* Scale block */}
                     <div className="gis-scale-block">
-                      <div className="gis-scale-text">SKALA 1:8.000</div>
-                      <div className="gis-scale-bar-graphic">
-                        <div className="scale-segment seg-black"></div>
-                        <div className="scale-segment seg-white"></div>
-                        <div className="scale-segment seg-black"></div>
-                        <div className="scale-segment seg-white"></div>
-                      </div>
-                      <div className="gis-scale-labels">
-                        <span>0</span>
-                        <span>100m</span>
-                        <span>200m</span>
-                        <span>400m</span>
-                      </div>
+                      <div className="gis-scale-text">SKALA</div>
+                      <div className="gis-sub-region">Lihat batang skala pada peta</div>
                     </div>
                   </div>
 
@@ -316,7 +313,7 @@ export const MapExportModal: React.FC<MapExportModalProps> = ({
                     </div>
                     <div className="gis-meta-row">
                       <span className="meta-key">Sistem Proyeksi:</span>
-                      <span className="meta-val">WGS 1984 / UTM Zone 48S</span>
+                      <span className="meta-val">Web Mercator (EPSG:3857)</span>
                     </div>
                     <div className="gis-meta-row">
                       <span className="meta-key">Sumber Data:</span>

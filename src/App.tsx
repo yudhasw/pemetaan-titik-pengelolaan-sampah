@@ -13,7 +13,7 @@ import { Toast, ToastMessage } from './components/Toast';
 import { useAuth } from './hooks/useAuth';
 import { useLocations } from './hooks/useLocations';
 import { useMapAnnotations } from './hooks/useMapAnnotations';
-import { markerStyle } from './services/markerStyle';
+import { markerStyle, createPointNumbers } from './services/markerStyle';
 import { GeocodingResult } from './services/geocoding';
 import {
   CreateLocationDto,
@@ -50,6 +50,7 @@ export const App: React.FC = () => {
   const isMapMapping = activeMapping === 'spatial' || activeMapping === 'flow';
   const mapping = MAPPING_VIEWS.find(view => view.id === activeMapping)!;
   const allLocations = storedLocations.filter(location => belongsToMapping(location, activeMapping));
+  const pointNumbers = createPointNumbers(allLocations);
   const locations = filteredLocations.filter(location => belongsToMapping(location, activeMapping));
   const stats = {
     total: allLocations.length,
@@ -384,6 +385,7 @@ export const App: React.FC = () => {
 
       {activeMapping === 'institutions' ? <InstitutionalMapping /> : activeMapping === 'seasonal' ? <SeasonalCalendar /> : activeView === 'map' ? (
         <MapView
+          pointNumbers={pointNumbers}
           key={activeMapping}
           flowMapping={activeMapping === 'flow'}
           annotations={mapAnnotations.annotations}

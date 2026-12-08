@@ -11,12 +11,13 @@ export const TAMANSARI_BOUNDS = latLngBounds(rings[0]);
 const world: LatLngTuple[] = [[-85, -180], [-85, 180], [85, 180], [85, -180]];
 
 /** Shared by the interactive map and its printable export. */
-export function TamansariBoundary({ focusGeometry }: { focusGeometry?: LatLngTuple[] }) {
+export function TamansariBoundary({ focusGeometry, fitPadding = 24 }: { focusGeometry?: LatLngTuple[]; fitPadding?: number }) {
   const map = useMap();
 
   useEffect(() => {
-    map.fitBounds(focusGeometry?.length ? latLngBounds(focusGeometry) : TAMANSARI_BOUNDS, { padding: [24, 24], animate: false });
-  }, [map, focusGeometry]);
+    map.invalidateSize({ pan: false });
+    map.fitBounds(focusGeometry?.length ? latLngBounds(focusGeometry) : TAMANSARI_BOUNDS, { padding: [fitPadding, fitPadding], animate: false });
+  }, [map, focusGeometry, fitPadding]);
 
   return (
     <Pane name="tamansari-boundary" style={{ zIndex: 350, pointerEvents: 'none' }}>

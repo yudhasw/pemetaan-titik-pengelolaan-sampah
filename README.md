@@ -360,3 +360,9 @@ Peta tujuan kini disimpan terpisah dari kategori pada kolom O (`mapping_type`: `
 ### Ketebalan garis aliran
 
 Form Buat/Edit alur menyediakan slider **Ketebalan garis** (1–12 px) dengan pratinjau langsung. Ketebalan disimpan pada kolom K (`stroke_width`) worksheet `waste_flows` dan digunakan juga saat ekspor peta. Alur lama tanpa nilai ini tetap memakai 4 px. Mengubah ketebalan tidak memerlukan penghitungan ulang rute.
+
+### Nomor titik dan legenda ekspor
+
+Pada peta aliran, label nama di titik diganti nomor. Legenda menampilkan jenis titik dengan warna yang sama seperti marker, lalu daftar bulatan warna–nomor–nama inisiatif. Daftar jenis garis dan nama alur tidak dimasukkan ke legenda ekspor aliran. Nomor dihitung dari seluruh inventaris peta berdasarkan waktu pembuatan dan ID, sehingga filter tidak mengubah nomor titik; menambah atau menghapus data dapat memperbarui urutannya.
+
+Judul dan nama berkas ekspor mengikuti jenis peta: Peta Spasial atau Peta Aliran Sampah. Ekspor spasial memakai bingkai lebih dekat yang tetap mencakup batas Tamansari; batang skala dihitung otomatis sesuai zoom.

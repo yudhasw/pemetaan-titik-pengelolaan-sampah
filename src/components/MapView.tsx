@@ -22,6 +22,7 @@ import { MapAnnotation } from '../services/flows';
 import 'leaflet/dist/leaflet.css';
 
 interface MapViewProps {
+  pointNumbers: ReadonlyMap<string, number>;
   flowMapping?: boolean;
   annotations: MapAnnotation[];
   onAnnotationsChange: (items: MapAnnotation[]) => void;
@@ -108,6 +109,7 @@ function createSearchPinIcon(): L.DivIcon {
 }
 
 export const MapView: React.FC<MapViewProps> = ({
+  pointNumbers,
   flowMapping = false,
   annotations,
   onAnnotationsChange,
@@ -220,7 +222,7 @@ export const MapView: React.FC<MapViewProps> = ({
         {locations.map((loc) => (
           <LocationMarker
             key={loc.id}
-            showLabel={flowMapping}
+            pointNumber={flowMapping ? pointNumbers.get(loc.id) : undefined}
             location={loc}
             onViewDetails={onViewLocationDetails}
             onEdit={onEditLocation}
@@ -288,7 +290,7 @@ export const MapView: React.FC<MapViewProps> = ({
       </div>
 
       {/* Map Legend */}
-      <MapLegend locations={locations} />
+      <MapLegend locations={locations} numbered={flowMapping} pointNumbers={pointNumbers} />
 
       {/* Loading state indicator */}
       {loading && (
