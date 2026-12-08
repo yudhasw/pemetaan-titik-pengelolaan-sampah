@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { MAPPING_TYPES } from '../types/mapping';
 import { FilterState, TrashCondition, WasteType } from '../types/location';
 
 interface MenuDrawerProps {
@@ -17,10 +18,12 @@ interface MenuDrawerProps {
   onOpenMapExport: () => void;
   onExportCSV?: () => void;
   onLogout: () => void;
+  showMapTools?: boolean;
 }
 
 const WASTE_TYPE_OPTIONS: Array<WasteType | 'Semua'> = [
   'Semua',
+  ...MAPPING_TYPES,
   'Budidaya Maggot',
   'Pengomposan',
   'Bank Sampah',
@@ -50,6 +53,7 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
   onOpenMapExport,
   onExportCSV,
   onLogout,
+  showMapTools = true,
 }) => {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -107,6 +111,7 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
         {/* Drawer Content */}
         <div className="drawer-body">
           {/* Section 1: Filter Inisiatif Sampah */}
+          {showMapTools && <>
           <div className="drawer-section">
             <div className="drawer-section-header">
               <span className="drawer-section-title">Filter Inisiatif Sampah</span>
@@ -262,6 +267,7 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
           </div>
 
           {/* Section 4: Akun & Sesi */}
+          </>}
           <div className="drawer-section drawer-section-account">
             <span className="drawer-section-title">Akun & Sesi</span>
             <div className="drawer-account-box">

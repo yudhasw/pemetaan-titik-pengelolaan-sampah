@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { MAPPING_TYPES } from '../types/mapping';
 import { GeocodingResult, searchPlaces } from '../services/geocoding';
 import { FilterState, TrashCondition, TrashLocation, WasteType } from '../types/location';
 
@@ -19,6 +20,7 @@ interface FilterControlsProps {
 
 const WASTE_TYPE_OPTIONS: Array<WasteType | 'Semua'> = [
   'Semua',
+  ...MAPPING_TYPES,
   'Budidaya Maggot',
   'Pengomposan',
   'Bank Sampah',

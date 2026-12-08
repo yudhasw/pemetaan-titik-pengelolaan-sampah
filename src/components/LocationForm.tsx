@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { reverseGeocode } from '../services/geocoding';
+import { MAPPING_TYPES } from '../types/mapping';
 import {
   CreateLocationDto,
   TrashCondition,
@@ -17,9 +18,11 @@ interface LocationFormProps {
   onCancel: () => void;
   onUseCurrentLocation?: () => void;
   isLocating?: boolean;
+  defaultType?: string;
 }
 
 const PRESET_OPTIONS: WasteType[] = [
+  ...MAPPING_TYPES,
   'Budidaya Maggot',
   'Pengomposan',
   'Bank Sampah',
@@ -37,11 +40,12 @@ export const LocationForm: React.FC<LocationFormProps> = ({
   onCancel,
   onUseCurrentLocation,
   isLocating = false,
+  defaultType,
 }) => {
   const isEditing = Boolean(initialData);
 
   // Initialize selected option and custom value
-  const initialWasteType = initialData?.waste_type || 'Budidaya Maggot';
+  const initialWasteType = initialData?.waste_type || defaultType || 'Budidaya Maggot';
   const isPreset = PRESET_OPTIONS.includes(initialWasteType) && initialWasteType !== 'Lainnya';
 
   const [selectedOption, setSelectedOption] = useState<string>(
@@ -237,7 +241,7 @@ export const LocationForm: React.FC<LocationFormProps> = ({
           {/* Tempat Pengelolaan Sampah (Pilihan / Isi Sendiri) */}
           <div className="form-group">
             <label className="form-label" htmlFor="waste-type-select">
-              Tempat Pengelolaan Sampah <span className="req">*</span>
+              Kategori titik / tempat pengelolaan <span className="req">*</span>
             </label>
             <select
               id="waste-type-select"
@@ -252,12 +256,17 @@ export const LocationForm: React.FC<LocationFormProps> = ({
               disabled={saving}
               required
             >
+              <optgroup label="Kategori pemetaan">
+                {MAPPING_TYPES.map(type => <option key={type} value={type}>{type}</option>)}
+              </optgroup>
+              <optgroup label="Inisiatif pengelolaan sampah">
               <option value="Budidaya Maggot">Budidaya Maggot (Pengolahan Sampah Organik BSF)</option>
               <option value="Pengomposan">Pengomposan (Kompos Organik / Rumah Kompos)</option>
               <option value="Bank Sampah">Bank Sampah (Pengumpulan & Pemilahan Daur Ulang)</option>
               <option value="TPS3R">TPS3R (Tempat Pengolahan Sampah Terpadu 3R)</option>
               <option value="Tempat Sampah Terpilah">Tempat Sampah Terpilah (Organik & Anorganik)</option>
               <option value="Lainnya">Lainnya (Isi Sendiri...)</option>
+              </optgroup>
             </select>
 
             {/* Input Tambahan Jika Memilih 'Lainnya' */}

@@ -1,4 +1,5 @@
 import React from 'react';
+import { MappingView, MAPPING_VIEWS } from '../types/mapping';
 
 interface HeaderProps {
   onAddClick: () => void;
@@ -6,8 +7,8 @@ interface HeaderProps {
   onCancelAdd: () => void;
   onOpenMenu: () => void;
   totalLocations: number;
-  activeView: 'map' | 'list';
-  onViewChange: (view: 'map' | 'list') => void;
+  activeMapping: MappingView;
+  onMappingChange: (view: MappingView) => void;
   hasActiveFilters?: boolean;
 }
 
@@ -17,8 +18,8 @@ export const Header: React.FC<HeaderProps> = ({
   onCancelAdd,
   onOpenMenu,
   totalLocations,
-  activeView,
-  onViewChange,
+  activeMapping,
+  onMappingChange,
   hasActiveFilters = false,
 }) => {
   return (
@@ -49,45 +50,23 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* Segmented View Switcher: Peta vs Daftar (Icon-only di Mobile, Lengkap di Desktop) */}
-      <div className="view-toggle-group">
-        <button
-          type="button"
-          className={`view-toggle-btn ${activeView === 'map' ? 'active' : ''}`}
-          onClick={() => onViewChange('map')}
-          title="Tampilan Peta Interaktif"
-          aria-label="Tampilan Peta"
-        >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
-            <line x1="8" y1="2" x2="8" y2="18"></line>
-            <line x1="16" y1="6" x2="16" y2="22"></line>
-          </svg>
-          <span className="view-toggle-text hide-on-mobile">Peta</span>
-        </button>
-
-        <button
-          type="button"
-          className={`view-toggle-btn ${activeView === 'list' ? 'active' : ''}`}
-          onClick={() => onViewChange('list')}
-          title="Tampilan Daftar & Tabel Lokasi"
-          aria-label="Tampilan Daftar Lokasi"
-        >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <line x1="8" y1="6" x2="21" y2="6"></line>
-            <line x1="8" y1="12" x2="21" y2="12"></line>
-            <line x1="8" y1="18" x2="21" y2="18"></line>
-            <line x1="3" y1="6" x2="3.01" y2="6"></line>
-            <line x1="3" y1="12" x2="3.01" y2="12"></line>
-            <line x1="3" y1="18" x2="3.01" y2="18"></line>
-          </svg>
-          <span className="view-toggle-text hide-on-mobile">Daftar</span>
-        </button>
-      </div>
+      {/* Main mapping switch; short labels keep all four choices visible on mobile. */}
+      <nav className="view-toggle-group mapping-nav" aria-label="Jenis pemetaan">
+        {MAPPING_VIEWS.map((view, index) => (
+          <button key={view.id} type="button"
+            className={`view-toggle-btn ${activeMapping === view.id ? 'active' : ''}`}
+            onClick={() => onMappingChange(view.id)} aria-pressed={activeMapping === view.id}
+            title={view.label}>
+            <span className="mapping-nav-number" aria-hidden="true">0{index + 1}</span>
+            <span className="mapping-nav-full">{view.label}</span>
+            <span className="mapping-nav-short">{view.shortLabel}</span>
+          </button>
+        ))}
+      </nav>
 
       {/* Header Actions: Tombol Tambah (+) & Hamburger Menu (☰) */}
       <div className="header-actions">
-        {isAddingMode ? (
+        {(activeMapping === 'spatial' || activeMapping === 'flow') && (isAddingMode ? (
           <button
             type="button"
             className="btn btn-warning header-btn btn-add-compact"
@@ -129,7 +108,7 @@ export const Header: React.FC<HeaderProps> = ({
             </svg>
             <span className="hide-on-mobile">Tambah</span>
           </button>
-        )}
+        ))}
 
         {/* Hamburger Menu Icon (☰) */}
         <button

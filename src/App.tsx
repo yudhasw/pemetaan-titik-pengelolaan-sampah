@@ -7,6 +7,8 @@ import { LoginModal } from './components/LoginModal';
 import { MapExportModal } from './components/MapExportModal';
 import { MapView } from './components/MapView';
 import { MenuDrawer } from './components/MenuDrawer';
+import { InstitutionalMapping, SeasonalCalendar } from './components/MappingStudies';
+import { belongsToMapping, FLOW_TYPES, MAPPING_VIEWS, MappingView, SPATIAL_TYPES } from './types/mapping';
 import { Toast, ToastMessage } from './components/Toast';
 import { useAuth } from './hooks/useAuth';
 import { useLocations } from './hooks/useLocations';
@@ -22,13 +24,13 @@ import './styles/components.css';
 import './styles/MapView.css';
 import './styles/LocationForm.css';
 import './styles/LocationList.css';
+import './styles/MappingWorkspace.css';
 
 export const App: React.FC = () => {
   const { isAuthenticated, loading: authLoading, login, logout } = useAuth();
   const {
-    locations,
-    allLocations,
-    stats,
+    locations: filteredLocations,
+    allLocations: storedLocations,
     loading: locationsLoading,
     filters,
     setFilters,
@@ -39,6 +41,17 @@ export const App: React.FC = () => {
 
   // Active view: 'map' | 'list'
   const [activeView, setActiveView] = useState<'map' | 'list'>('map');
+  const [activeMapping, setActiveMapping] = useState<MappingView>('spatial');
+  const isMapMapping = activeMapping === 'spatial' || activeMapping === 'flow';
+  const mapping = MAPPING_VIEWS.find(view => view.id === activeMapping)!;
+  const allLocations = storedLocations.filter(location => belongsToMapping(location, activeMapping));
+  const locations = filteredLocations.filter(location => belongsToMapping(location, activeMapping));
+  const stats = {
+    total: allLocations.length,
+    baik: allLocations.filter(location => location.condition === 'Baik').length,
+    penuh: allLocations.filter(location => location.condition === 'Penuh').length,
+    rusak: allLocations.filter(location => location.condition === 'Rusak').length,
+  };
   const [focusPosition, setFocusPosition] = useState<[number, number] | null>(null);
   const [searchResultPlace, setSearchResultPlace] = useState<GeocodingResult | null>(null);
   const [formInitialAddress, setFormInitialAddress] = useState<string>('');
@@ -315,14 +328,35 @@ export const App: React.FC = () => {
         onCancelAdd={handleCancelAdd}
         onOpenMenu={() => setIsMenuDrawerOpen(true)}
         totalLocations={allLocations.length}
-        activeView={activeView}
-        onViewChange={setActiveView}
+        activeMapping={activeMapping}
+        onMappingChange={(view) => {
+          setActiveMapping(view);
+          setActiveView('map');
+          handleCancelForm();
+          setFocusPosition(null);
+          setSearchResultPlace(null);
+          setFormInitialAddress('');
+          handleResetFilters();
+          setShowFilterBar(false);
+        }}
         hasActiveFilters={Boolean(
           filters.condition !== 'Semua' || filters.wasteType !== 'Semua'
         )}
       />
 
-      {showFilterBar ? (
+      {isMapMapping && (
+        <section className="mapping-toolbar" aria-label={mapping.label}>
+          <div className="mapping-toolbar-copy"><h2>{mapping.label}</h2><p>{mapping.description}</p></div>
+          <span className="study-chip">{allLocations.length} titik</span>
+          {!showFilterBar && <button type="button" className="btn btn-outline mapping-search" onClick={() => setShowFilterBar(true)}>Cari & filter</button>}
+          <div className="view-toggle-group" aria-label="Tampilan lokasi">
+            <button type="button" className={`view-toggle-btn ${activeView === 'map' ? 'active' : ''}`} aria-pressed={activeView === 'map'} onClick={() => setActiveView('map')}>Peta</button>
+            <button type="button" className={`view-toggle-btn ${activeView === 'list' ? 'active' : ''}`} aria-pressed={activeView === 'list'} onClick={() => setActiveView('list')}>Daftar</button>
+          </div>
+        </section>
+      )}
+
+      {isMapMapping && (showFilterBar ? (
         <FilterControls
           filters={filters}
           onChange={setFilters}
@@ -332,25 +366,11 @@ export const App: React.FC = () => {
           onSelectLocation={handleSelectLocation}
           onClose={() => setShowFilterBar(false)}
         />
-      ) : activeView === 'map' ? (
-        <div className="floating-quick-search-wrapper">
-          <button
-            type="button"
-            className="btn-floating-quick-search"
-            onClick={() => setShowFilterBar(true)}
-            title="Buka pencarian lokasi dan filter"
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <span>Cari lokasi / aktifkan filter...</span>
-          </button>
-        </div>
-      ) : null}
+      ) : null)}
 
-      {activeView === 'map' ? (
+      {activeMapping === 'institutions' ? <InstitutionalMapping /> : activeMapping === 'seasonal' ? <SeasonalCalendar /> : activeView === 'map' ? (
         <MapView
+          key={activeMapping}
           locations={locations}
           loading={locationsLoading}
           isAddingMode={isAddingMode}
@@ -394,6 +414,7 @@ export const App: React.FC = () => {
           onCancel={handleCancelForm}
           onUseCurrentLocation={handleUseCurrentLocation}
           isLocating={isLocating}
+          defaultType={activeMapping === 'flow' ? FLOW_TYPES[0] : SPATIAL_TYPES[0]}
         />
       )}
 
@@ -409,6 +430,7 @@ export const App: React.FC = () => {
         onOpenMapExport={() => setIsMapExportModalOpen(true)}
         onExportCSV={handleExportCSV}
         onLogout={logout}
+        showMapTools={isMapMapping}
       />
 
       {/* Cartographic GIS Map Export Modal */}
