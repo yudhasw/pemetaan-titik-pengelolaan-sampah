@@ -401,6 +401,8 @@ export const App: React.FC = () => {
           onMapClick={handleMapClick}
           onTempMarkerDragEnd={handleTempMarkerDragEnd}
           onViewLocationDetails={handleViewLocationDetails}
+          onEditLocation={handleStartEdit}
+          onDeleteLocation={handleDeleteLocation}
           onUseCurrentLocation={handleUseCurrentLocation}
           isLocating={isLocating}
         />

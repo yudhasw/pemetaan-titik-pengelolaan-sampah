@@ -17,12 +17,16 @@ interface LocationMarkerProps {
   showLabel?: boolean;
   location: TrashLocation;
   onViewDetails: (location: TrashLocation) => void;
+  onEdit: (location: TrashLocation) => void;
+  onDelete: (location: TrashLocation) => void;
 }
 
 export const LocationMarker: React.FC<LocationMarkerProps> = ({
   showLabel = false,
   location,
   onViewDetails,
+  onEdit,
+  onDelete,
 }) => {
   const icon = React.useMemo(() => {
     return createTrashPinIcon(markerStyle(location).color);
@@ -39,6 +43,8 @@ export const LocationMarker: React.FC<LocationMarkerProps> = ({
         <LocationPopup
           location={location}
           onViewDetails={() => onViewDetails(location)}
+          onEdit={() => onEdit(location)}
+          onDelete={() => onDelete(location)}
         />
       </Popup>
     </Marker>
