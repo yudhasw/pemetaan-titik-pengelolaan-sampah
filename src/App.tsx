@@ -13,6 +13,7 @@ import { Toast, ToastMessage } from './components/Toast';
 import { useAuth } from './hooks/useAuth';
 import { useLocations } from './hooks/useLocations';
 import { useMapAnnotations } from './hooks/useMapAnnotations';
+import { useStudies } from './hooks/useStudies';
 import { markerStyle, createPointNumbers } from './services/markerStyle';
 import { GeocodingResult } from './services/geocoding';
 import {
@@ -47,6 +48,7 @@ export const App: React.FC = () => {
   const [activeView, setActiveView] = useState<'map' | 'list'>('map');
   const [selectedLocationId, setSelectedLocationId] = useState<string | null>(null);
   const [activeMapping, setActiveMapping] = useState<MappingView>('spatial');
+  const studies = useStudies(activeMapping === 'institutions' || activeMapping === 'seasonal', isAuthenticated === true);
   const isMapMapping = activeMapping === 'spatial' || activeMapping === 'flow';
   const mapping = MAPPING_VIEWS.find(view => view.id === activeMapping)!;
   const allLocations = storedLocations.filter(location => belongsToMapping(location, activeMapping));
@@ -383,7 +385,7 @@ export const App: React.FC = () => {
         />
       ) : null)}
 
-      {activeMapping === 'institutions' ? <InstitutionalMapping /> : activeMapping === 'seasonal' ? <SeasonalCalendar /> : activeView === 'map' ? (
+      {activeMapping === 'institutions' ? <InstitutionalMapping store={studies} /> : activeMapping === 'seasonal' ? <SeasonalCalendar store={studies} /> : activeView === 'map' ? (
         <MapView
           pointNumbers={pointNumbers}
           key={activeMapping}

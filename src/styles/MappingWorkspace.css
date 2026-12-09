@@ -44,6 +44,34 @@
 .chapati-settings > p { font-size: 11px; color: var(--text-muted); margin: 8px 0 18px; line-height: 1.5; }
 .chapati-settings label { display: flex; align-items: center; gap: 10px; justify-content: space-between; padding: 9px 0; border-top: 1px solid var(--border-color); font-size: 11px; }
 .chapati-settings select { width: 120px; padding: 7px 4px; border: 1px solid var(--border-color); border-radius: 6px; background: white; color: var(--text-secondary); font: 10px var(--font-sans); }
+.study-actions, .study-row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.study-actions { margin: 16px 0; }
+.study-workspace button, .study-workspace select, .study-workspace input[type="checkbox"], .study-workspace .role-checkbox { cursor: pointer; }
+.study-workspace button:disabled, .study-workspace select:disabled, .study-workspace input:disabled, .study-workspace textarea:disabled { cursor: not-allowed; opacity: .65; }
+.study-workspace .btn, .study-workspace .view-toggle-btn { min-height: 44px; }
+.study-status, .study-error, .study-empty { font-size: 13px; line-height: 1.6; padding: 12px 0; }
+.study-error { color: #9f1239; }
+.study-empty { color: var(--text-muted); }
+.study-edit-panel { border: 1px solid var(--border-color); background: var(--bg-surface); padding: 20px; margin: 18px 0; border-radius: var(--radius-lg); }
+.study-edit-panel h3 { font-size: 16px; margin-bottom: 14px; }
+.study-edit-panel fieldset { border: 0; min-width: 0; }
+.study-edit-panel label { display: block; font-size: 13px; margin: 12px 0; }
+.study-edit-panel input, .study-edit-panel textarea, .study-year select, .study-table select { display: block; width: 100%; margin-top: 6px; min-height: 44px; padding: 9px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: white; color: var(--text-main); font: 13px var(--font-sans); }
+.study-year { font-size: 13px; min-width: 120px; }
+.study-table.role-table { min-width: 1100px; }
+.study-table.role-table td { padding: 6px; }
+.role-checkbox { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+.role-table .role-checkbox input { margin: 0; }
+.actor-note { display: block; font-size: 11px; color: var(--text-muted); font-weight: 400; line-height: 1.6; margin: 6px 0; max-width: 230px; white-space: normal; overflow-wrap: anywhere; }
+.study-row-actions .btn { font-size: 11px; padding: 6px 9px; }
+.actor-diagram-controls { border-top: 1px solid var(--border-color); padding: 12px 0; }
+.actor-diagram-controls strong { font-size: 12px; overflow-wrap: anywhere; }
+.chapati-settings .actor-diagram-controls label { border: 0; padding: 3px 0; }
+.chapati-settings select { min-height: 44px; font-size: 11px; }
+.calendar-cell-field { display: block; font-size: 11px; color: var(--text-muted); }
+.seasonal-table .calendar-cell-field textarea { display: block; min-height: 70px; margin-top: 4px; padding: 7px; background: var(--bg-main); border-color: var(--border-color); }
+.calendar-cell-field + .calendar-cell-field { margin-top: 8px; }
+.calendar-clear { display: block; min-height: 44px; margin-top: 6px; border: 0; background: transparent; color: #047857; font: 12px var(--font-sans); text-decoration: underline; }
 @media (max-width: 1100px) {
   .app-header { height: auto; min-height: 56px; flex-wrap: wrap; gap: 10px; padding: 10px 14px; }
   .mapping-nav { order: 3; width: 100%; }

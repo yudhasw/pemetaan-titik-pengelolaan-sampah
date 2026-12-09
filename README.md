@@ -366,3 +366,21 @@ Form Buat/Edit alur menyediakan slider **Ketebalan garis** (1–12 px) dengan pr
 Pada peta aliran, label nama di titik diganti nomor. Legenda menampilkan jenis titik dengan warna yang sama seperti marker, lalu daftar bulatan warna–nomor–nama inisiatif. Daftar jenis garis dan nama alur tidak dimasukkan ke legenda ekspor aliran. Nomor dihitung dari seluruh inventaris peta berdasarkan waktu pembuatan dan ID, sehingga filter tidak mengubah nomor titik; menambah atau menghapus data dapat memperbarui urutannya.
 
 Judul dan nama berkas ekspor mengikuti jenis peta: Peta Spasial atau Peta Aliran Sampah. Ekspor spasial memakai bingkai lebih dekat yang tetap mencakup batas Tamansari; batang skala dihitung otomatis sesuai zoom.
+
+### Kelembagaan dan kalender bersama
+
+Kedua tampilan menggunakan spreadsheet yang sama melalui `/api/studies`, dengan sesi login dan pemeriksaan origin yang sama seperti API peta. Siapkan worksheet menggunakan `npm run setup:studies` setelah variabel Google Sheets pada `.env` tersedia. Perintah ini membuat tab yang belum ada, memeriksa urutan header, dan mengisi nama awal hanya jika tabel belum berisi baris. Worksheet peta tidak diubah.
+
+| Tab | Header sesuai urutan |
+| --- | --- |
+| `actors` | `id`, `name`, `decision_maker`, `coordinator`, `daily_operator`, `supporter`, `proximity`, `influence`, `notes`, `created_at`, `updated_at`, `deleted_at` |
+| `seasonal_topics` | `id`, `name`, `unit`, `sort_order`, `created_at`, `updated_at`, `deleted_at` |
+| `seasonal_entries` | `id`, `topic_id`, `year`, `month`, `value`, `notes`, `created_at`, `updated_at`, `deleted_at` |
+
+- Tabel peran menyediakan beberapa peran per aktor, kedekatan dengan masyarakat, pengaruh 1–5, serta tambah/edit/hapus aktor. Diagram chapati mengikuti kedekatan dan pengaruh tersebut. Aktor tanpa kedekatan belum ditempatkan dalam diagram.
+- Kalender menyimpan nilai dan catatan terpisah untuk setiap topik, tahun, dan bulan. Topik, satuan, dan urutan dapat diedit. Nilai boleh berupa angka atau keterangan sesuai satuannya.
+- Tekan **Simpan perubahan** untuk peran/diagram atau **Simpan kalender [tahun]** untuk kalender. Berpindah tampilan atau tahun mempertahankan draf selama aplikasi terbuka; memuat ulang browser dapat menghilangkannya. Tombol **Muat ulang** membaca data bersama dan meminta konfirmasi sebelum membuang draf.
+- Jika draf versi lama ditemukan di browser, tombol impor memasukkannya sebagai draf untuk diperiksa lalu disimpan. Data bulanan lama diimpor ke tahun yang sedang dipilih. Data browser asal tetap disimpan.
+- Nama awal aktor dan tiga topik disediakan; penilaian peran, kedekatan, pengaruh, dan observasi bulanan tetap kosong sampai diisi berdasarkan hasil lapangan.
+- Hapus aktor/topik mengisi `deleted_at`, bukan menghapus baris fisik. Menghapus topik menyembunyikan kalender topik itu, tetapi catatan historis tetap ada di Sheet.
+- Pembaruan memeriksa `updated_at` dan menolak versi lama dengan status 409. Google Sheets tidak menyediakan penguncian transaksi lintas permintaan; hindari menyunting baris yang sama secara bersamaan. Jangan mengubah ID atau urutan header secara manual.

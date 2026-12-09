@@ -25,6 +25,8 @@ function vercelApiDevPlugin(): Plugin {
             handlerModule = await server.ssrLoadModule('/api/locations.ts');
           } else if (pathname === '/api/flows') {
             handlerModule = await server.ssrLoadModule('/api/flows.ts');
+          } else if (pathname === '/api/studies') {
+            handlerModule = await server.ssrLoadModule('/api/studies.ts');
           } else if (pathname === '/api/login') {
             handlerModule = await server.ssrLoadModule('/api/login.ts');
           } else if (pathname === '/api/logout') {
