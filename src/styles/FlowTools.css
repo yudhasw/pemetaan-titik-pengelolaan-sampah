@@ -39,6 +39,7 @@
 .pin-number { font: 700 12px/1 var(--font-sans); font-variant-numeric: tabular-nums; }
 .leaflet-tooltip.point-number-tooltip { border: 0; padding: 0; background: transparent; box-shadow: none; white-space: nowrap; font: 700 10px/1 Arial, sans-serif; pointer-events: none; }
 .leaflet-tooltip.point-number-tooltip::before { display: none; }
+.leaflet-tooltip.spatial-export-point-number { font-size: 12px; font-weight: 800; }
 .legend-point-number { min-width: 18px; font-variant-numeric: tabular-nums; flex-shrink: 0; }
 .numbered-point-legend { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border-color); }
 .gis-numbered-point-legend { margin-top: 8px; }

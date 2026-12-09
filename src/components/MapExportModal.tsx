@@ -56,7 +56,7 @@ export const MapExportModal: React.FC<MapExportModalProps> = ({
   const pointNumbers = createPointNumbers(locations);
   const pointEntries = numberedPointLegend(locations, pointNumbers);
   const typeEntries = markerLegend(locations);
-  const flowSheetHeight = Math.max(660, 350 + pointEntries.reduce((sum, entry) => sum + 8 + Math.ceil(entry.name.length / 30) * 14, 0) + typeEntries.reduce((sum, entry) => sum + 6 + Math.ceil(entry.label.length / 30) * 14, 0));
+  const sheetHeight = Math.max(660, (flowMapping ? 350 : 500) + pointEntries.reduce((sum, entry) => sum + 8 + Math.ceil(entry.name.length / 30) * 14, 0) + typeEntries.reduce((sum, entry) => sum + 6 + Math.ceil(entry.label.length / 30) * 14, 0));
 
   const todayFormatted = new Date().toLocaleDateString('id-ID', {
     day: 'numeric',
@@ -174,7 +174,7 @@ export const MapExportModal: React.FC<MapExportModalProps> = ({
         {/* Scrollable Preview Area */}
         <div className="map-export-scroll-container">
           {/* Cartographic Map Sheet (Persis seperti layout ArcGIS/QGIS di foto pengguna) */}
-          <div className="gis-cartographic-sheet" ref={mapLayoutRef} style={flowMapping ? { height: flowSheetHeight } : undefined}>
+          <div className="gis-cartographic-sheet" ref={mapLayoutRef} style={{ height: sheetHeight }}>
             {/* Outer Neatline Border */}
             <div className="gis-neatline-outer">
               <div className="gis-neatline-inner">
@@ -209,19 +209,19 @@ export const MapExportModal: React.FC<MapExportModalProps> = ({
                         <CircleMarker
                           key={loc.id}
                           center={[loc.latitude, loc.longitude]}
-                          radius={flowMapping ? 10 : 6.5}
+                          radius={flowMapping ? 10 : 12}
                           pathOptions={{
                             fillColor: color,
-                            fillOpacity: 0.95,
-                            color: '#ffffff',
-                            weight: 2,
+                            fillOpacity: flowMapping ? 0.95 : 1,
+                            color: flowMapping ? '#ffffff' : '#0f172a',
+                            weight: flowMapping ? 2 : 2.5,
                           }}
                         >
-                          {flowMapping && (
-                            <Tooltip permanent direction="center" className="point-number-tooltip" opacity={1}>
+                          {
+                            <Tooltip permanent direction="center" className={`point-number-tooltip${flowMapping ? '' : ' spatial-export-point-number'}`} opacity={1}>
                               <span style={{ color: markerTextColor(color) }}>{pointNumbers.get(loc.id)}</span>
                             </Tooltip>
-                          )}
+                          }
                         </CircleMarker>
                       );
                     })}
@@ -254,7 +254,7 @@ export const MapExportModal: React.FC<MapExportModalProps> = ({
                       <span className="gis-section-label">Jenis titik pemetaan ({stats.total}):</span>
                       {typeEntries.map(entry => <div className="gis-legend-item" key={`${entry.color}:${entry.label}`}><span className="legend-symbol symbol-dot" style={{ background: entry.color }} /><span className="legend-name">{entry.label} ({entry.count})</span></div>)}
                     </div>
-                    {flowMapping && <div className="gis-legend-section gis-numbered-point-legend">
+                    {<div className="gis-legend-section gis-numbered-point-legend">
                       <span className="gis-section-label">Nomor & nama inisiatif:</span>
                       {pointEntries.map(entry => <div className="gis-legend-item" key={entry.id}><span className="legend-symbol symbol-dot" style={{ background: entry.color }} /><strong className="legend-point-number">{entry.number}</strong><span className="legend-name">{entry.name}</span></div>)}
                     </div>}
