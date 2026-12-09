@@ -111,7 +111,7 @@ export function useStudies(enabled: boolean, authenticated: boolean) {
       if (row < 0) return;
       for (let month = 1; month <= 12; month++) {
         const value = legacyCalendar[row * 12 + month - 1];
-        if (value?.trim()) updateEntry(topic.id, year, month, { value });
+        if (value?.trim()) updateEntry(topic.id, year, month, { value: '', notes: value });
       }
     });
     setStatus(`Draf lama dimasukkan ke tahun ${year}. Periksa lalu simpan kalender.`);

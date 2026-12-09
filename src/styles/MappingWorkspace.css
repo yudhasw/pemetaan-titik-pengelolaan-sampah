@@ -70,6 +70,15 @@
 .power-ranking-dot { display: inline-block; flex: 0 0 14px; width: 14px; height: 14px; border: 1px solid #475569; border-radius: 50%; }
 .power-ranking-legend { display: flex; flex-wrap: wrap; gap: 12px 20px; padding-top: 12px; font-size: 12px; }
 .power-ranking-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chapati-node { cursor: grab; touch-action: none; }
+.chapati-node:active { cursor: grabbing; }
+.chapati-node.is-pinned { cursor: default; }
+.chapati-node:focus-visible { outline: none; }
+.chapati-node:focus-visible > rect { stroke: #1d4ed8; stroke-width: 4; }
+.chapati-node-name { font: 13px var(--font-sans); fill: #18181b; }
+.chapati-canvas .chapati-interactive { max-height: none; min-width: 650px; }
+.chapati-canvas { overflow-x: auto; }
+.chapati-layout { min-width: 0; }
 .chapati-settings .actor-diagram-controls label { border: 0; padding: 3px 0; }
 .chapati-settings select { min-height: 44px; font-size: 11px; }
 .calendar-cell-field { display: block; font-size: 11px; color: var(--text-muted); }

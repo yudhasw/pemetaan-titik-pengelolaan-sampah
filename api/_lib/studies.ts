@@ -3,7 +3,7 @@ import { getGoogleSheetsClient, getGoogleSheetsConfig } from './googleSheets.js'
 import { ACTOR_ROLES, DEFAULT_ACTOR_NAMES, DEFAULT_TOPIC_NAMES, StudyData, StudyError, StudyItem, StudyResource, validateStudyItem } from './studyTypes.js';
 
 export const STUDY_TABLES = {
-  actors: { title: 'actors', columns: ['id', 'name', 'decision_maker', 'coordinator', 'daily_operator', 'supporter', 'proximity', 'influence', 'notes', 'created_at', 'updated_at', 'deleted_at'] },
+  actors: { title: 'actors', columns: ['id', 'name', 'decision_maker', 'coordinator', 'daily_operator', 'supporter', 'proximity', 'influence', 'notes', 'created_at', 'updated_at', 'deleted_at', 'role_rankings', 'diagram_x', 'diagram_y', 'diagram_pinned'] },
   topics: { title: 'seasonal_topics', columns: ['id', 'name', 'unit', 'sort_order', 'created_at', 'updated_at', 'deleted_at'] },
   entries: { title: 'seasonal_entries', columns: ['id', 'topic_id', 'year', 'month', 'value', 'notes', 'created_at', 'updated_at', 'deleted_at'] },
 } as const;
@@ -32,12 +32,15 @@ export async function ensureStudySheets() {
   }
   const headers = await sheets.spreadsheets.values.batchGet({ spreadsheetId, ranges: resources.map(resource => rangeFor(resource, '1:1')) });
   const empty: StudyResource[] = [];
+  const extensions: { range: string; values: string[][] }[] = [];
   resources.forEach((resource, index) => {
     const values = headers.data.valueRanges?.[index]?.values?.[0] || [];
     if (!values.some(value => value !== '')) empty.push(resource);
+    else if (resource === 'actors' && values.length === 12 && STUDY_TABLES.actors.columns.slice(0, 12).every((name, col) => values[col] === name)) extensions.push({ range: "'actors'!M1:P1", values: [[...STUDY_TABLES.actors.columns.slice(12)]] });
     else if (STUDY_TABLES[resource].columns.some((name, col) => values[col] !== name)) throw new StudyError(`Header tab ${STUDY_TABLES[resource].title} tidak sesuai. Data tidak diubah.`, 409);
   });
   if (empty.length) await sheets.spreadsheets.values.batchUpdate({ spreadsheetId, requestBody: { valueInputOption: 'RAW', data: empty.map(resource => ({ range: rangeFor(resource, '1:1'), values: [[...STUDY_TABLES[resource].columns]] })) } });
+  if (extensions.length) await sheets.spreadsheets.values.batchUpdate({ spreadsheetId, requestBody: { valueInputOption: 'RAW', data: extensions } });
   const finalSheets = missing.length ? (await sheets.spreadsheets.get({ spreadsheetId, fields: 'sheets.properties' })).data.sheets || [] : existing;
   const sheetIds = Object.fromEntries(resources.map(resource => [resource, finalSheets.find(sheet => sheet.properties?.title === STUDY_TABLES[resource].title)!.properties!.sheetId!])) as Record<StudyResource, number>;
   return { spreadsheetId, spreadsheetUrl: meta.data.spreadsheetUrl || `https://docs.google.com/spreadsheets/d/${spreadsheetId}/edit`, title: meta.data.properties?.title, sheetIds };
@@ -49,6 +52,13 @@ function decode(resource: StudyResource, row: unknown[]): StudyItem | null {
   if (resource === 'actors') {
     ACTOR_ROLES.forEach(({ key }) => { data[key] = data[key] === true || String(data[key]).toUpperCase() === 'TRUE'; });
     data.influence = data.influence === '' ? null : Number(data.influence);
+    if (data.role_rankings) {
+      try { data.role_rankings = JSON.parse(String(data.role_rankings)); }
+      catch { throw new StudyError('Ranking per peran di Sheet tidak valid.', 409); }
+    } else delete data.role_rankings;
+    data.diagram_x = data.diagram_x === '' ? null : Number(data.diagram_x);
+    data.diagram_y = data.diagram_y === '' ? null : Number(data.diagram_y);
+    data.diagram_pinned = data.diagram_pinned === true || String(data.diagram_pinned).toUpperCase() === 'TRUE';
   } else if (resource === 'topics') data.sort_order = Number(data.sort_order || 0);
   else { data.year = Number(data.year); data.month = Number(data.month); data.value = String(data.value); data.notes = String(data.notes); }
   return { ...validateStudyItem(resource, data), id: String(data.id), created_at: String(data.created_at), updated_at: String(data.updated_at) } as unknown as StudyItem;
@@ -101,7 +111,7 @@ export async function saveStudyRecords(resource: StudyResource, raw: unknown, cr
       if (duplicate) throw new StudyError('Nama sudah digunakan.');
     }
     const item = { ...data, id: match?.item?.id || crypto.randomUUID(), created_at: match?.item?.created_at || now, updated_at: now, deleted_at: '' } as unknown as StudyItem;
-    const cells = STUDY_TABLES[resource].columns.map(column => (item as unknown as Record<string, unknown>)[column] ?? '');
+    const cells = STUDY_TABLES[resource].columns.map(column => column === 'role_rankings' ? JSON.stringify((item as unknown as Record<string, unknown>)[column]) : (item as unknown as Record<string, unknown>)[column] ?? '');
     if (match) updates.push({ row: match.row, cells });
     else additions.push(cells);
     saved.push(item);
@@ -116,11 +126,12 @@ export async function deleteStudyRecord(resource: StudyResource, id: string, upd
   if (resource === 'entries') throw new StudyError('Kosongkan nilai dan catatan, lalu simpan untuk mengosongkan bulan.');
   const { sheets, spreadsheetId } = context();
   const rows = await readRows(resource);
-  const index = rows.findIndex(row => row[0] === id && !row[STUDY_TABLES[resource].columns.length - 1]);
+  const deletedColumn = STUDY_TABLES[resource].columns.indexOf('deleted_at');
+  const index = rows.findIndex(row => row[0] === id && !row[deletedColumn]);
   if (index < 0) throw new StudyError('Data tidak ditemukan.', 404);
   const item = decode(resource, rows[index])!;
   if (updatedAt !== item.updated_at) throw new StudyError('Data berubah di perangkat lain. Muat ulang sebelum menghapus.', 409);
-  const last = columnLetter(STUDY_TABLES[resource].columns.length);
+  const last = columnLetter(deletedColumn + 1);
   await sheets.spreadsheets.values.update({ spreadsheetId, range: `'${STUDY_TABLES[resource].title}'!${last}${index + 2}`, valueInputOption: 'RAW', requestBody: { values: [[new Date().toISOString()]] } });
 }
 export async function setupStudyData() {

@@ -373,15 +373,17 @@ Kedua tampilan menggunakan spreadsheet yang sama melalui `/api/studies`, dengan 
 
 | Tab | Header sesuai urutan |
 | --- | --- |
-| `actors` | `id`, `name`, `decision_maker`, `coordinator`, `daily_operator`, `supporter`, `proximity`, `influence`, `notes`, `created_at`, `updated_at`, `deleted_at` |
+| `actors` | `id`, `name`, `decision_maker`, `coordinator`, `daily_operator`, `supporter`, `proximity`, `influence`, `notes`, `created_at`, `updated_at`, `deleted_at`, `role_rankings`, `diagram_x`, `diagram_y`, `diagram_pinned` |
 | `seasonal_topics` | `id`, `name`, `unit`, `sort_order`, `created_at`, `updated_at`, `deleted_at` |
 | `seasonal_entries` | `id`, `topic_id`, `year`, `month`, `value`, `notes`, `created_at`, `updated_at`, `deleted_at` |
 
-- Tabel peran menyediakan beberapa peran per aktor, satu metrik **Power ranking (1–5)**, serta tambah/edit/hapus aktor. Warna ranking: 1 hijau tua, 2 hijau muda, 3 oranye, 4 biru, 5 ungu. Diagram menampilkan angka dan warna ranking tanpa menyatakan kedekatan. Aktor yang belum dinilai belum ditempatkan dalam diagram.
-- Untuk kompatibilitas Sheet yang sudah digunakan, power ranking disimpan pada kolom lama `influence` dan dikirim API sebagai `power_ranking`. Nilai lama pada kolom tersebut dibaca sebagai ranking; kolom `proximity` dipertahankan sebagai arsip dan tidak ditampilkan atau diimpor ke antarmuka.
-- Kalender menyimpan nilai dan catatan terpisah untuk setiap topik, tahun, dan bulan. Topik, satuan, dan urutan dapat diedit. Nilai boleh berupa angka atau keterangan sesuai satuannya.
+- Setiap kolom peran mempunyai **Power ranking (1–5)** sendiri: pengambil keputusan, koordinator, pelaksana harian, dan pendukung dapat berbeda. Warna ranking: 1 hijau tua, 2 hijau muda, 3 oranye, 4 biru, 5 ungu. Kosong berarti belum dinilai.
+- Ranking per peran disimpan sebagai JSON pada kolom M (`role_rankings`). Saat membaca baris lama yang belum punya JSON, ranking global lama hanya diterapkan pada peran yang sebelumnya ditandai TRUE. Kolom lama tetap dipertahankan; tidak ada penilaian tambahan yang dikarang. Header lama A–L diperluas otomatis ke A–P tanpa memindahkan data.
+- Diagram chapati memungkinkan drag aktor dengan mouse/sentuhan, lalu **Pin posisi** untuk mengunci. **Buka pin** memungkinkan pemindahan kembali. Alternatif keyboard: fokus aktor, tombol panah untuk menggeser, Enter/Spasi untuk pin atau buka pin. Posisi X/Y dan pin disimpan pada kolom N–P lewat tombol Simpan perubahan.
+- Di dalam lingkaran berarti masyarakat sekitar, di luar berarti bukan masyarakat sekitar. Keanggotaan ditentukan oleh titik tengah kartu aktor. Kedekatan antarkartu menggambarkan hubungan antaraktor/peran, bukan kedekatan ke pusat warga. Empat bulatan di kartu menampilkan ranking tiap peran. Posisi awal di kanan merupakan area penampungan bertanda Belum diposisikan; belum dianggap hasil pemetaan.
+- Kalender hanya menampilkan **Catatan** per topik, tahun, dan bulan. Kolom nilai lama tetap diarsipkan di Sheet; jika catatan kosong, nilai lama ditampilkan sebagai isi catatan. Mengeditnya menyimpan ke `notes` dan mengosongkan `value` pada bulan tersebut. Impor draf browser lama juga masuk ke catatan.
 - Tekan **Simpan perubahan** untuk peran/diagram atau **Simpan kalender [tahun]** untuk kalender. Berpindah tampilan atau tahun mempertahankan draf selama aplikasi terbuka; memuat ulang browser dapat menghilangkannya. Tombol **Muat ulang** membaca data bersama dan meminta konfirmasi sebelum membuang draf.
-- Jika draf versi lama ditemukan di browser, tombol impor memasukkannya sebagai draf untuk diperiksa lalu disimpan. Data bulanan lama diimpor ke tahun yang sedang dipilih. Data browser asal tetap disimpan.
-- Nama awal aktor dan tiga topik disediakan; penilaian peran, kedekatan, pengaruh, dan observasi bulanan tetap kosong sampai diisi berdasarkan hasil lapangan.
+- Jika draf kalender versi lama ditemukan di browser, tombol impor memasukkannya sebagai catatan untuk diperiksa lalu disimpan. Data bulanan lama diimpor ke tahun yang sedang dipilih. Data browser asal tetap disimpan.
+- Nama awal aktor dan tiga topik disediakan; ranking per peran, posisi diagram, dan observasi bulanan tetap kosong sampai diisi berdasarkan hasil lapangan.
 - Hapus aktor/topik mengisi `deleted_at`, bukan menghapus baris fisik. Menghapus topik menyembunyikan kalender topik itu, tetapi catatan historis tetap ada di Sheet.
 - Pembaruan memeriksa `updated_at` dan menolak versi lama dengan status 409. Google Sheets tidak menyediakan penguncian transaksi lintas permintaan; hindari menyunting baris yang sama secara bersamaan. Jangan mengubah ID atau urutan header secara manual.

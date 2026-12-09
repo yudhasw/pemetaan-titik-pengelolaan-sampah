@@ -42,7 +42,12 @@ beforeEach(() => {
       get: vi.fn().mockImplementation(async ({ range }) => ({ data: readRange(range) })),
       batchGet: vi.fn().mockImplementation(async ({ ranges }) => ({ data: { valueRanges: ranges.map(readRange) } })),
       batchUpdate: vi.fn().mockImplementation(async ({ requestBody }) => {
-        for (const item of requestBody.data) tableFor(item.range).rows[0] = item.values[0];
+        for (const item of requestBody.data) {
+          const offset = item.range.includes('!M1:') ? 12 : 0;
+          const table = tableFor(item.range);
+          table.rows[0] ||= [];
+          item.values[0].forEach((value: unknown, index: number) => { table.rows[0][offset + index] = value; });
+        }
         return { data: {} };
       }),
       update: vi.fn().mockImplementation(async ({ range, requestBody }) => {
@@ -60,6 +65,30 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe('Shared study storage', () => {
+  it('extends legacy actor headers without moving or overwriting existing data', async () => {
+    await setupStudyData();
+    const actors = memory.get('actors')!;
+    actors.rows = actors.rows.map(row => row.slice(0, 12));
+    const legacy = actors.rows.slice(1).map(row => [...row]);
+    const data = await getStudyData();
+    expect(actors.rows[0]).toEqual([...STUDY_TABLES.actors.columns]);
+    expect(actors.rows.slice(1)).toEqual(legacy);
+    expect(data.actors[0]).toMatchObject({ diagram_x: null, diagram_y: null, diagram_pinned: false });
+  });
+  it('persists independent role rankings, coordinates, and pin state across reloads', async () => {
+    await setupStudyData();
+    const actor = (await getStudyData()).actors[0];
+    const rankings = { decision_maker: 1, coordinator: 3, daily_operator: 5, supporter: null };
+    vi.advanceTimersByTime(1000);
+    const [saved] = await saveStudyRecords('actors', [{ ...actor, role_rankings: rankings, diagram_x: 300, diagram_y: 400, diagram_pinned: true }]) as Actor[];
+    expect((await getStudyData()).actors.find(item => item.id === actor.id)).toMatchObject({ role_rankings: rankings, diagram_x: 300, diagram_y: 400, diagram_pinned: true });
+    vi.advanceTimersByTime(1000);
+    await saveStudyRecords('actors', [{ ...saved, role_rankings: { ...rankings, coordinator: 2 }, diagram_pinned: false }]);
+    expect((await getStudyData()).actors.find(item => item.id === actor.id)).toMatchObject({ role_rankings: { ...rankings, coordinator: 2 }, diagram_x: 300, diagram_y: 400, diagram_pinned: false });
+    await deleteStudyRecord('actors', actor.id, (await getStudyData()).actors.find(item => item.id === actor.id)!.updated_at);
+    expect((await getStudyData()).actors.some(item => item.id === actor.id)).toBe(false);
+    expect(memory.get('actors')!.rows[1][12]).toContain('coordinator');
+  });
   it('creates all three worksheets and headers, seeds known names, and leaves map data intact', async () => {
     const originalMap = JSON.stringify(memory.get('trash_locations'));
     const result = await setupStudyData();
@@ -120,6 +149,11 @@ describe('Shared study storage', () => {
   });
 });
 describe('Study input validation', () => {
+  it('rejects invalid per-role ranks, coordinates, or pins without a location', () => {
+    for (const rank of [0, 6, 1.5, '2']) expect(() => validateStudyItem('actors', { name: 'RW', role_rankings: { coordinator: rank } })).toThrow();
+    for (const position of [{ diagram_x: 5 }, { diagram_x: NaN, diagram_y: 10 }, { diagram_x: 1101, diagram_y: 10 }, { diagram_pinned: true }, { diagram_pinned: 'TRUE' }]) expect(() => validateStudyItem('actors', { name: 'RW', ...position })).toThrow();
+    expect(validateStudyItem('actors', { name: 'RW', coordinator: true, influence: 3 })).toMatchObject({ role_rankings: { coordinator: 3, decision_maker: null } });
+  });
   it('validates role booleans, proximity, influence, year and month', () => {
     expect(() => validateStudyItem('actors', { name: 'RW', power_ranking: 0 })).toThrow();
     expect(() => validateStudyItem('actors', { name: 'RW', power_ranking: 6 })).toThrow();

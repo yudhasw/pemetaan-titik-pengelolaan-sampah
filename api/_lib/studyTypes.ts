@@ -9,6 +9,10 @@ export interface Actor extends StudyRecord {
   proximity: Proximity | '';
   influence: number | null;
   power_ranking: number | null;
+  role_rankings: Record<string, number | null>;
+  diagram_x: number | null;
+  diagram_y: number | null;
+  diagram_pinned: boolean;
   notes: string;
 }
 export interface SeasonalTopic extends StudyRecord { name: string; unit: string; sort_order: number }
@@ -57,7 +61,23 @@ export function validateStudyItem(resource: StudyResource, raw: unknown): Record
     if (p.proximity !== undefined && p.proximity !== '' && !['Dekat', 'Sedang', 'Jauh'].includes(String(p.proximity))) throw new StudyError('Kedekatan harus Dekat, Sedang, atau Jauh.');
     const influence = p.influence == null || p.influence === '' ? null : integerField(p.influence, 1, 5, 'Pengaruh');
     const power_ranking = p.power_ranking === undefined ? influence : p.power_ranking == null || p.power_ranking === '' ? null : integerField(p.power_ranking, 1, 5, 'Power ranking');
-    return { name: stringField(p, 'name', 100, true), ...roles, proximity: p.proximity || '', influence: power_ranking, power_ranking, notes: stringField(p, 'notes', 1000) };
+    if (p.role_rankings !== undefined && (!p.role_rankings || typeof p.role_rankings !== 'object' || Array.isArray(p.role_rankings))) throw new StudyError('Ranking per peran tidak valid.');
+    const rankings = p.role_rankings as Record<string, unknown> | undefined;
+    const role_rankings = Object.fromEntries(ACTOR_ROLES.map(({ key }) => {
+      const value = rankings ? rankings[key] : roles[key] ? power_ranking : null;
+      return [key, value == null || value === '' ? null : integerField(value, 1, 5, 'Ranking per peran')];
+    }));
+    const coordinate = (key: string, max: number) => {
+      const value = p[key];
+      if (value == null || value === '') return null;
+      if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > max) throw new StudyError('Posisi diagram tidak valid.');
+      return value;
+    };
+    const diagram_x = coordinate('diagram_x', 1100), diagram_y = coordinate('diagram_y', 760);
+    if ((diagram_x === null) !== (diagram_y === null)) throw new StudyError('Posisi diagram harus memiliki X dan Y.');
+    if (p.diagram_pinned !== undefined && typeof p.diagram_pinned !== 'boolean') throw new StudyError('Status pin tidak valid.');
+    if (p.diagram_pinned && diagram_x === null) throw new StudyError('Tentukan posisi sebelum memasang pin.');
+    return { name: stringField(p, 'name', 100, true), ...roles, proximity: p.proximity || '', influence: power_ranking, power_ranking, role_rankings, diagram_x, diagram_y, diagram_pinned: p.diagram_pinned === true, notes: stringField(p, 'notes', 1000) };
   }
   if (resource === 'topics') return { name: stringField(p, 'name', 100, true), unit: stringField(p, 'unit', 50), sort_order: integerField(p.sort_order ?? 0, 0, 999, 'Urutan') };
   return { topic_id: stringField(p, 'topic_id', 200, true), year: integerField(p.year, 1900, 2200, 'Tahun'), month: integerField(p.month, 1, 12, 'Bulan'), value: stringField(p, 'value', 1000), notes: stringField(p, 'notes', 1000) };
