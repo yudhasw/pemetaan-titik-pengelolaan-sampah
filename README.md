@@ -377,7 +377,8 @@ Kedua tampilan menggunakan spreadsheet yang sama melalui `/api/studies`, dengan 
 | `seasonal_topics` | `id`, `name`, `unit`, `sort_order`, `created_at`, `updated_at`, `deleted_at` |
 | `seasonal_entries` | `id`, `topic_id`, `year`, `month`, `value`, `notes`, `created_at`, `updated_at`, `deleted_at` |
 
-- Tabel peran menyediakan beberapa peran per aktor, kedekatan dengan masyarakat, pengaruh 1–5, serta tambah/edit/hapus aktor. Diagram chapati mengikuti kedekatan dan pengaruh tersebut. Aktor tanpa kedekatan belum ditempatkan dalam diagram.
+- Tabel peran menyediakan beberapa peran per aktor, satu metrik **Power ranking (1–5)**, serta tambah/edit/hapus aktor. Warna ranking: 1 hijau tua, 2 hijau muda, 3 oranye, 4 biru, 5 ungu. Diagram menampilkan angka dan warna ranking tanpa menyatakan kedekatan. Aktor yang belum dinilai belum ditempatkan dalam diagram.
+- Untuk kompatibilitas Sheet yang sudah digunakan, power ranking disimpan pada kolom lama `influence` dan dikirim API sebagai `power_ranking`. Nilai lama pada kolom tersebut dibaca sebagai ranking; kolom `proximity` dipertahankan sebagai arsip dan tidak ditampilkan atau diimpor ke antarmuka.
 - Kalender menyimpan nilai dan catatan terpisah untuk setiap topik, tahun, dan bulan. Topik, satuan, dan urutan dapat diedit. Nilai boleh berupa angka atau keterangan sesuai satuannya.
 - Tekan **Simpan perubahan** untuk peran/diagram atau **Simpan kalender [tahun]** untuk kalender. Berpindah tampilan atau tahun mempertahankan draf selama aplikasi terbuka; memuat ulang browser dapat menghilangkannya. Tombol **Muat ulang** membaca data bersama dan meminta konfirmasi sebelum membuang draf.
 - Jika draf versi lama ditemukan di browser, tombol impor memasukkannya sebagai draf untuk diperiksa lalu disimpan. Data bulanan lama diimpor ke tahun yang sedang dipilih. Data browser asal tetap disimpan.

@@ -94,7 +94,6 @@ export function useStudies(enabled: boolean, authenticated: boolean) {
     });
   }
   const legacyRoles = oldDraft('tamansari:actor-roles:v1', 40);
-  const legacyProximity = oldDraft('tamansari:actor-proximity:v1', 10);
   const legacyCalendar = oldDraft('tamansari:seasonal-calendar:v1', 36);
   function importActors() {
     actors.forEach(actor => {
@@ -102,8 +101,6 @@ export function useStudies(enabled: boolean, authenticated: boolean) {
       if (index < 0) return;
       const changes: Partial<Actor> = {};
       ACTOR_ROLES.forEach(({ key }, col) => { if (legacyRoles[index * 4 + col] === 'yes') changes[key] = true; });
-      const proximity = legacyProximity[index];
-      if (proximity === 'Dekat' || proximity === 'Sedang' || proximity === 'Jauh') changes.proximity = proximity;
       if (Object.keys(changes).length) updateActor(actor, changes);
     });
     setStatus('Draf lama dimasukkan. Periksa lalu simpan perubahan.');
@@ -122,6 +119,6 @@ export function useStudies(enabled: boolean, authenticated: boolean) {
   return { actors, topics: [...data.topics].sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name)), loading, loaded, busy, error, status, refresh, updateActor, saveActors, saveActor, saveTopic, remove, getEntry, updateEntry, saveCalendar,
     actorChanges: Object.keys(actorDrafts).length, calendarChanges: (year: number) => Object.values(entryDrafts).filter(entry => entry.year === year).length,
     hasChanges: Object.keys(actorDrafts).length > 0 || Object.keys(entryDrafts).length > 0,
-    hasLegacyActors: legacyRoles.some(value => value === 'yes') || legacyProximity.some(Boolean), hasLegacyCalendar: legacyCalendar.some(Boolean), importActors, importCalendar };
+    hasLegacyActors: legacyRoles.some(value => value === 'yes'), hasLegacyCalendar: legacyCalendar.some(Boolean), importActors, importCalendar };
 }
 export type StudiesController = ReturnType<typeof useStudies>;

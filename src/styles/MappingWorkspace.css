@@ -66,6 +66,10 @@
 .study-row-actions .btn { font-size: 11px; padding: 6px 9px; }
 .actor-diagram-controls { border-top: 1px solid var(--border-color); padding: 12px 0; }
 .actor-diagram-controls strong { font-size: 12px; overflow-wrap: anywhere; }
+.power-ranking-field { display: flex; align-items: center; gap: 8px; }
+.power-ranking-dot { display: inline-block; flex: 0 0 14px; width: 14px; height: 14px; border: 1px solid #475569; border-radius: 50%; }
+.power-ranking-legend { display: flex; flex-wrap: wrap; gap: 12px 20px; padding-top: 12px; font-size: 12px; }
+.power-ranking-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .chapati-settings .actor-diagram-controls label { border: 0; padding: 3px 0; }
 .chapati-settings select { min-height: 44px; font-size: 11px; }
 .calendar-cell-field { display: block; font-size: 11px; color: var(--text-muted); }

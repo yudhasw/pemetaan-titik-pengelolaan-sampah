@@ -69,12 +69,12 @@ describe('Shared study storage', () => {
     await setupStudyData();
     expect((await getStudyData()).actors).toHaveLength(10);
   });
-  it('saves roles, proximity, and influence and rejects an outdated revision', async () => {
+  it('saves roles and power ranking and rejects an outdated revision', async () => {
     await setupStudyData();
     const actor = (await getStudyData()).actors[0];
     vi.advanceTimersByTime(1000);
-    const [saved] = await saveStudyRecords('actors', [{ ...actor, decision_maker: true, proximity: 'Dekat', influence: 4 }]) as Actor[];
-    expect((await getStudyData()).actors.find(item => item.id === actor.id)).toMatchObject({ decision_maker: true, proximity: 'Dekat', influence: 4 });
+    const [saved] = await saveStudyRecords('actors', [{ ...actor, decision_maker: true, power_ranking: 4 }]) as Actor[];
+    expect((await getStudyData()).actors.find(item => item.id === actor.id)).toMatchObject({ decision_maker: true, power_ranking: 4 });
     await expect(saveStudyRecords('actors', [{ ...actor, name: 'Versi lama' }])).rejects.toThrow('perangkat lain');
     await expect(deleteStudyRecord('actors', saved.id, actor.updated_at)).rejects.toThrow('perangkat lain');
   });
@@ -121,6 +121,11 @@ describe('Shared study storage', () => {
 });
 describe('Study input validation', () => {
   it('validates role booleans, proximity, influence, year and month', () => {
+    expect(() => validateStudyItem('actors', { name: 'RW', power_ranking: 0 })).toThrow();
+    expect(() => validateStudyItem('actors', { name: 'RW', power_ranking: 6 })).toThrow();
+    expect(() => validateStudyItem('actors', { name: 'RW', power_ranking: 1.5 })).toThrow();
+    expect(validateStudyItem('actors', { name: 'RW', power_ranking: 2 })).toMatchObject({ power_ranking: 2, influence: 2 });
+    expect(validateStudyItem('actors', { name: 'RW', power_ranking: null, influence: 4 })).toMatchObject({ power_ranking: null, influence: null });
     expect(() => validateStudyItem('actors', { name: 'RW', decision_maker: 'TRUE' })).toThrow();
     expect(() => validateStudyItem('actors', { name: 'RW', influence: 6 })).toThrow();
     expect(() => validateStudyItem('actors', { name: 'RW', proximity: 'Sangat dekat' })).toThrow();
